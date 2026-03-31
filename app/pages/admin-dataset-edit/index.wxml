@@ -1,0 +1,50 @@
+<view class="page" wx:if="{{!checking}}">
+  <view class="panel">
+    <view class="field">
+      <view class="label">标题</view>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onFieldInput" placeholder="请输入数据标题" />
+    </view>
+
+    <view class="field">
+      <view class="label">分类</view>
+      <picker range="{{categories}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="picker">{{form.category}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">标签</view>
+      <input class="input" value="{{form.tagsText}}" data-field="tagsText" bindinput="onFieldInput" placeholder="多个标签用中文逗号分隔" />
+    </view>
+
+    <view class="field">
+      <view class="label">简介</view>
+      <textarea class="textarea" value="{{form.desc}}" data-field="desc" bindinput="onFieldInput" placeholder="请输入简介"></textarea>
+    </view>
+
+    <view class="field">
+      <view class="label">详情链接</view>
+      <input class="input" value="{{form.docUrl}}" data-field="docUrl" bindinput="onFieldInput" placeholder="公众号文章或详情地址" />
+    </view>
+
+    <view class="field">
+      <view class="label">下载链接</view>
+      <input class="input" value="{{form.downloadUrl}}" data-field="downloadUrl" bindinput="onFieldInput" placeholder="网盘或下载地址" />
+    </view>
+
+    <view class="field two-col">
+      <view class="half">
+        <view class="label">排序</view>
+        <input class="input" type="number" value="{{form.sort}}" data-field="sort" bindinput="onFieldInput" placeholder="默认自动" />
+      </view>
+      <view class="half switch-wrap">
+        <view class="label">发布状态</view>
+        <switch checked="{{form.status === 'published'}}" bindchange="onStatusChange" color="#112A46" />
+      </view>
+    </view>
+
+    <view class="tip">thumbnail 统一走默认值，这一版后台不单独编辑。</view>
+  </view>
+
+  <view class="submit" bindtap="onSubmit">{{saving ? '保存中...' : '保存数据'}}</view>
+</view>

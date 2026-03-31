@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "数据资源中心",
+  "navigationBarBackgroundColor": "#ffffff",
+  "navigationBarTextStyle": "black",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#f7f9fc"
+}

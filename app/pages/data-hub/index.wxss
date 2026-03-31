@@ -1,0 +1,228 @@
+/* 全局设定 */
+page {
+  background-color: #f8fafc;
+  color: #334155;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, sans-serif;
+  overflow-x: hidden; /* 防止光球撑破屏幕 */
+}
+
+.hub-page {
+  padding: 0 32rpx 60rpx;
+  position: relative;
+  z-index: 1;
+}
+
+/* --- 1. 背景氛围装饰 (打破死板的关键) --- */
+.bg-decoration {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(80rpx); /* 高斯模糊，制造光晕感 */
+  z-index: -1;
+  opacity: 0.6;
+}
+.ball-1 {
+  width: 400rpx; height: 400rpx;
+  background: #e0f2fe; /* 浅蓝光晕 */
+  top: -100rpx; right: -100rpx;
+}
+.ball-2 {
+  width: 300rpx; height: 300rpx;
+  background: #fdf4ff; /* 浅紫光晕 */
+  top: 20%; left: -100rpx;
+}
+
+/* --- 2. 头部设计 --- */
+/* --- 头部设计更新 --- */
+.header {
+  padding: 40rpx 0 50rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-pre {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 4rpx;
+  text-transform: uppercase;
+  margin-bottom: 8rpx;
+}
+.header-title {
+  font-size: 56rpx;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* --- 新版按钮：磨砂玻璃风格 --- */
+.header-action {
+  font-size: 26rpx;
+  color: #334155; /* 深灰文字，比纯蓝更耐看 */
+  font-weight: 600;
+  padding: 16rpx 32rpx;
+  border-radius: 100rpx;
+  
+  /* 关键：玻璃拟态背景 */
+  background: rgba(255, 255, 255, 0.6); 
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.04);
+  backdrop-filter: blur(10px); /* 仅在部分真机/模拟器生效，作为增强效果 */
+  
+  display: flex;
+  align-items: center;
+  transition: all 0.2s;
+}
+
+/* 按钮内的小箭头 */
+.arrow {
+  margin-left: 8rpx;
+  font-weight: 400;
+  color: #94a3b8;
+  transition: transform 0.2s;
+}
+
+/* 按钮点击态 */
+.header-action:active {
+  background: rgba(255, 255, 255, 0.8);
+  transform: scale(0.96);
+}
+.header-action:active .arrow {
+  transform: translateX(4rpx); /* 点击时箭头向右动一下 */
+}
+
+/* 保持其他样式不变... */
+
+/* --- 3. 网格容器 --- */
+.card-container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 两列 */
+  gap: 24rpx;
+  padding-bottom: 40rpx;
+}
+
+/* --- 4. 卡片通用样式 --- */
+.data-card {
+  border-radius: 32rpx; /* 更大的圆角，更现代 */
+  padding: 32rpx;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10rpx 30rpx -10rpx rgba(0,0,0,0.05); /* 弥散阴影 */
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  border: 1rpx solid rgba(255,255,255,0.6); /* 玻璃边框感 */
+}
+
+.data-card:active {
+  transform: scale(0.96);
+  box-shadow: 0 4rpx 12rpx rgba(0,0,0,0.05);
+}
+
+/* --- 5. 普通小卡片 (垂直布局) --- */
+.card-normal {
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 200rpx; 
+}
+
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.card-normal .card-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1e293b;
+  width: 70%; /* 防止文字撞图标 */
+}
+
+.card-normal .card-desc {
+  font-size: 22rpx;
+  color: #94a3b8;
+  line-height: 1.4;
+  margin-top: auto;
+}
+
+/* 小卡片图标 */
+.card-normal .card-icon-box {
+  width: 60rpx; height: 60rpx;
+  border-radius: 16rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20rpx; font-weight: 800;
+}
+
+/* --- 6. 宽卡片 (代码分享 - 深色模式) --- */
+.card-wide {
+  grid-column: span 2; /* 跨两列 */
+  background: #1e293b; /* 深色背景 */
+  color: #fff;
+  height: 180rpx;
+  display: flex;
+  align-items: center;
+}
+
+.card-wide .card-content {
+  position: relative; z-index: 2;
+  width: 100%;
+}
+
+.wide-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.card-wide .card-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #fff;
+  margin-left: 20rpx;
+}
+
+.card-wide .card-desc {
+  font-size: 24rpx;
+  color: #94a3b8;
+  opacity: 0.8;
+}
+
+/* 深色卡片图标 */
+.card-wide .card-icon-box {
+  background: rgba(255,255,255,0.15);
+  width: 72rpx; height: 72rpx;
+  border-radius: 20rpx;
+  display: flex; align-items: center; justify-content: center;
+  color: #60a5fa; /* 亮蓝色文字 */
+  font-size: 24rpx; font-weight: 900;
+}
+
+/* 宽卡片背景大水印 (增加层次感) */
+.card-bg-icon {
+  position: absolute;
+  right: -20rpx; bottom: -40rpx;
+  font-size: 160rpx;
+  font-weight: 900;
+  color: rgba(255,255,255,0.03);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* --- 7. 配色方案 --- */
+/* 定义不同类别的微配色，只改变图标背景色，保持卡片干净 */
+.card-blue .card-icon-box   { background: #eff6ff; color: #3b82f6; }
+.card-green .card-icon-box  { background: #ecfdf5; color: #10b981; }
+.card-orange .card-icon-box { background: #fff7ed; color: #f97316; }
+.card-cyan .card-icon-box   { background: #ecfeff; color: #06b6d4; }
+.card-purple .card-icon-box { background: #f5f3ff; color: #8b5cf6; }
+.card-gray .card-icon-box   { background: #f1f5f9; color: #64748b; }
+
+/* --- 8. 入场动画 --- */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in-up {
+  opacity: 0; /* 初始隐藏 */
+  animation: fadeInUp 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}

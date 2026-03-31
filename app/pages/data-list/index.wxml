@@ -1,0 +1,77 @@
+<view class="container list-page">
+  <view class="sticky-header curved-header">
+    
+    <view class="search-section">
+      <view class="search-capsule">
+        <icon type="search" size="14" color="#999" class="search-icon"></icon>
+        <input 
+          class="search-input" 
+          placeholder="搜索数据..." 
+          placeholder-class="ph-style"
+          confirm-type="search"
+          value="{{searchQuery}}"
+          bindinput="onSearchInput"
+        />
+        <view class="clear-btn" wx:if="{{searchQuery.length > 0}}" bindtap="onClearSearch">
+          <icon type="clear" size="14" color="#ccc"></icon>
+        </view>
+      </view>
+    </view>
+
+    <view class="nav-grid">
+      <block wx:for="{{categories}}" wx:key="*this">
+        <view class="nav-item {{currentCategory === item ? 'active' : ''}}" 
+              data-cat="{{item}}" 
+              bindtap="onCategoryTap">
+          <text class="nav-text">{{item}}</text>
+          <view class="nav-line" wx:if="{{currentCategory === item}}"></view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <block wx:if="{{loading}}">
+    <view class="loading-state">
+      <view class="spinner"></view>
+      <text>资源加载中...</text>
+    </view>
+  </block>
+
+  <view class="content-body" wx:else>
+    <block wx:if="{{filtered.length === 0}}">
+      <view class="empty-state">
+        <image src="/assets/icons/empty.png" mode="widthFix" class="empty-img"></image>
+        <view class="empty-text">
+          {{searchQuery ? '没有找到相关资源' : '暂无该分类数据'}}
+        </view>
+      </view>
+    </block>
+
+    <!-- 平铺列表 -->
+    <block wx:for="{{filtered}}" wx:key="id">
+      <view class="data-card" hover-class="card-hover" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="card-left">
+          <view class="icon-box bg-{{index % 4}}">
+            <view class="icon-text multiline">
+              <text>梧桐</text>
+              <text>GIS</text>
+            </view>
+          </view>
+        </view>
+        <view class="card-right">
+          <view class="card-header">
+            <view class="title-row"><text class="title-text">{{item.name}}</text></view>
+            <text class="arrow">></text>
+          </view>
+          <view class="desc-text">{{item.desc}}</view>
+          <view class="tag-list">
+            <block wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">
+              <view class="tag-item">{{tag}}</view>
+            </block>
+          </view>
+        </view>
+      </view>
+    </block>
+    <view class="footer-tip" wx:if="{{filtered.length > 0}}">共 {{filtered.length}} 个资源</view>
+  </view>
+</view>

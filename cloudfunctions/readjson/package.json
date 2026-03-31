@@ -1,0 +1,9 @@
+{
+  "name": "readjson",
+  "version": "1.0.0",
+  "description": "Read JSON files from WeChat cloud storage by type",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

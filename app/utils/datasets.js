@@ -1,0 +1,17 @@
+﻿const datasets = [
+  { id: 1, name: "城市道路矢量数据", category: "GIS数据", tags: ["矢量","交通","全国"], thumbnail: "linear-gradient(135deg,#1c6dd0,#5ad0ff)", desc: "包含主要城市道路中心线与等级属性，适用于导航与城市规划。", docUrl: "https://example.com/doc/road", downloadUrl: "https://example.com/download/road" },
+  { id: 2, name: "行政区划边界", category: "GIS数据", tags: ["边界","统计区划"], thumbnail: "linear-gradient(135deg,#0ec099,#9cf0d7)", desc: "省/市/县多级行政区边界，含代码与名称字段。", docUrl: "https://example.com/doc/admin", downloadUrl: "https://example.com/download/admin" },
+  { id: 3, name: "2024 春季遥感镶嵌", category: "遥感产品", tags: ["光学","云量控制"], thumbnail: "linear-gradient(135deg,#ff8f70,#ff3d54)", desc: "云量小于5%的全国范围镶嵌影像，30m 分辨率。", docUrl: "https://example.com/doc/rs2024", downloadUrl: "https://example.com/download/rs2024" },
+  { id: 4, name: "洪涝水体监测", category: "遥感产品", tags: ["水体","灾害监测"], thumbnail: "linear-gradient(135deg,#4facfe,#00f2fe)", desc: "基于多时相遥感提取水体变化，支持近实时更新。", docUrl: "https://example.com/doc/flood", downloadUrl: "https://example.com/download/flood" },
+  { id: 5, name: "教学示例：POI 热力", category: "人文数据", tags: ["教学","POI","热力"], thumbnail: "linear-gradient(135deg,#845ef7,#5ae9f6)", desc: "示例数据集与配置，演示城市 POI 热力可视化。", docUrl: "https://example.com/doc/poi", downloadUrl: "https://example.com/download/poi" },
+  { id: 6, name: "教学示例：路径规划", category: "人文数据", tags: ["路径","算法"], thumbnail: "linear-gradient(135deg,#ffb347,#ffcc33)", desc: "含路网与起终点样本，用于演示最短路径算法。", docUrl: "https://example.com/doc/route", downloadUrl: "https://example.com/download/route" },
+  { id: 7, name: "城市绿地覆盖专题", category: "自然数据", tags: ["绿地","城市评估"], thumbnail: "linear-gradient(135deg,#34e89e,#0f3443)", desc: "基于遥感提取的绿地覆盖度及栅格统计结果。", docUrl: "https://example.com/doc/green", downloadUrl: "https://example.com/download/green" },
+  { id: 8, name: "人口-交通可达性分析", category: "人文数据", tags: ["可达性","人口"], thumbnail: "linear-gradient(135deg,#00c6ff,#0072ff)", desc: "融合人口栅格与交通路网生成的可达性指数栅格。", docUrl: "https://example.com/doc/access", downloadUrl: "https://example.com/download/access" },
+  { id: 9, name: "鄱阳湖1：25万矢量边界数据",  category: "GIS数据", tags: ["矢量","水文","鄱阳湖"],thumbnail: "linear-gradient(135deg,#1c6dd0,#5ad0ff)", desc: "鄱阳湖的湖区边界数据", docUrl: "https://mp.weixin.qq.com/s/arNhHzENEaYbgt7yCwstLA", downloadUrl: "https://pan.baidu.com/s/1Dw_ez979wI1KrBzLdrCqqw?pwd=g3tf" },
+  { id: 101, name: "示例代码：POI 热力可视化", category: "代码分享", tags: ["代码","可视化","POI"], thumbnail: "linear-gradient(135deg,#111827,#334155)", desc: "含数据清洗、密度计算与热力渲染的示例脚本。", docUrl: "https://example.com/code/poi-heat", downloadUrl: "https://example.com/code/poi-heat.zip" },
+  { id: 102, name: "示例代码：路径规划最短路", category: "代码分享", tags: ["代码","算法","最短路"], thumbnail: "linear-gradient(135deg,#0f9d58,#34a853)", desc: "示例展示 Dijkstra/A* 路径规划及可视化。", docUrl: "https://example.com/code/route", downloadUrl: "https://example.com/code/route.zip" },
+  { id: 201, name: "软件：QGIS 3.34 LTR 离线包", category: "软件资源", tags: ["安装包","QGIS","桌面GIS"], thumbnail: "linear-gradient(135deg,#0ea5e9,#38bdf8)", desc: "稳定版 QGIS 3.34 离线安装包，含常用插件推荐。", docUrl: "https://example.com/software/qgis", downloadUrl: "https://example.com/software/qgis-3.34.zip" },
+  { id: 202, name: "插件：ArcGIS Pro 批量裁剪脚本", category: "软件资源", tags: ["工具脚本","ArcGIS Pro","批处理"], thumbnail: "linear-gradient(135deg,#2563eb,#60a5fa)", desc: "批量裁剪/重投影工具脚本，含使用说明。", docUrl: "https://example.com/software/clip-script", downloadUrl: "https://example.com/software/clip-script.zip" }
+];
+
+module.exports = { datasets };

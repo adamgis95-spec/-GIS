@@ -1,0 +1,34 @@
+<view class="page" wx:if="{{isAdmin}}">
+  <view class="hero">
+    <view class="hero-title">数据管理后台</view>
+    <view class="hero-desc">现在支持 datasets、news、tutorials 三类内容管理，并可从旧 JSON 一键导入数据库。</view>
+  </view>
+
+  <view class="panel" bindtap="goDatasets" hover-class="panel-hover">
+    <view class="panel-title">datasets 数据管理</view>
+    <view class="panel-desc">查看、搜索、新增、编辑、删除数据资源。</view>
+    <view class="panel-arrow">></view>
+  </view>
+
+  <view class="panel" bindtap="goNews" hover-class="panel-hover">
+    <view class="panel-title">news 动态管理</view>
+    <view class="panel-desc">维护首页动态，支持 type 和 typeClass 选择。</view>
+    <view class="panel-arrow">></view>
+  </view>
+
+  <view class="panel" bindtap="goTutorials" hover-class="panel-hover">
+    <view class="panel-title">tutorials 教程管理</view>
+    <view class="panel-desc">维护教程中心内容，cover 默认可留空。</view>
+    <view class="panel-arrow">></view>
+  </view>
+
+  <view class="panel" bindtap="importAll" hover-class="panel-hover">
+    <view class="panel-title">一键导入旧 JSON</view>
+    <view class="panel-desc">把 datasets.json、new.json、tutorials.json 一次性导入到数据库。</view>
+    <view class="panel-arrow">{{importing ? '...' : '>'}}</view>
+  </view>
+</view>
+
+<view class="empty" wx:elif="{{!checking}}">
+  <view class="empty-text">无权限访问</view>
+</view>

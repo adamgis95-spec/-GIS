@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="sticky-header shadow-sm">
+    <view class="shell">
+      <view class="search-box">
+        <icon type="search" size="16" color="#999"></icon>
+        <input
+          class="search-input"
+          placeholder="搜索教程关键词..."
+          placeholder-class="ph"
+          value="{{query}}"
+          bindconfirm="onSearch"
+          bindinput="onSearch"
+        />
+      </view>
+
+      <scroll-view class="tabs-scroll" scroll-x="true" enable-flex="true" show-scrollbar="false">
+        <view class="tab-item {{activeCat==='全部'?'active':''}}" data-cat="全部" bindtap="onTab">全部</view>
+        <block wx:for="{{categories}}" wx:key="*this">
+          <view class="tab-item {{activeCat===item?'active':''}}" data-cat="{{item}}" bindtap="onTab">{{item}}</view>
+        </block>
+        <view style="width: 24rpx; flex-shrink: 0;"></view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="loading-box" wx:if="{{loading}}">
+    <view class="spinner"></view>
+    <view class="loading-text">教程加载中...</view>
+  </view>
+
+  <view class="shell list-container" wx:else>
+    <block wx:for="{{filtered}}" wx:key="id">
+      <view class="article-card shadow-soft" hover-class="card-hover" bindtap="openArticle" data-url="{{item.url}}">
+        <view class="card-left">
+          <image class="cover-img" src="{{item.cover}}" mode="aspectFill"></image>
+          <view class="cat-tag">{{item.category || '其他'}}</view>
+        </view>
+
+        <view class="card-right">
+          <view class="text-group">
+            <view class="art-title">{{item.title}}</view>
+            <view class="art-desc">{{item.desc}}</view>
+          </view>
+
+          <view class="art-footer">
+            <text class="meta-date">{{item.date}}</text>
+            <text class="meta-views">阅读 {{item.views}}</text>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty-tip" wx:if="{{filtered.length === 0}}">未找到相关教程</view>
+    <view class="more-tip" wx:elif="{{filtered.length > 0}}">更多内容请移步公众号查看历史消息。</view>
+  </view>
+</view>

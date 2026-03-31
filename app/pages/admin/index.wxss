@@ -1,0 +1,71 @@
+page {
+  background: #f4f6f9;
+}
+
+.page {
+  padding: 28rpx;
+}
+
+.hero {
+  padding: 36rpx 32rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, #112a46 0%, #1d4367 100%);
+  color: #fff;
+  box-shadow: 0 14rpx 34rpx rgba(17, 42, 70, 0.14);
+}
+
+.hero-title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.hero-desc {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.panel {
+  position: relative;
+  margin-top: 24rpx;
+  padding: 30rpx 32rpx;
+  border-radius: 24rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(12, 31, 80, 0.05);
+}
+
+.panel-hover {
+  transform: scale(0.98);
+  opacity: 0.92;
+}
+
+.panel-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1a2530;
+}
+
+.panel-desc {
+  margin-top: 10rpx;
+  padding-right: 50rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #7a8794;
+}
+
+.panel-arrow {
+  position: absolute;
+  right: 28rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ca7b5;
+  font-size: 30rpx;
+}
+
+.empty {
+  padding: 80rpx 0;
+  text-align: center;
+  color: #9ca7b5;
+  font-size: 26rpx;
+}

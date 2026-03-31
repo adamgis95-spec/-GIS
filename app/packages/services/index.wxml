@@ -1,0 +1,93 @@
+﻿<view class="container">
+  
+  <view class="header-section">
+    <view class="header-bg-mask"></view>
+    <view class="header-content">
+      <view class="header-title">专业 GIS 技术解决方案</view>
+      <view class="header-sub">累计服务 1000+ 科研人员与团队</view>
+      <view class="header-tags">
+        <text class="ht-item">✔ 源码交付</text>
+        <text class="ht-item">✔ 严格保密</text>
+        <text class="ht-item">✔ 售后无忧</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-box shell top-offset">
+    <view class="section-title">核心服务</view>
+    <view class="service-grid">
+      <block wx:for="{{services}}" wx:key="id">
+        <view class="service-card" bindtap="openContact">
+          <view class="icon-wrapper">
+            <image src="{{item.icon}}" mode="aspectFit" class="s-icon"></image>
+          </view>
+          <view class="s-info">
+            <view class="s-name">{{item.name}}</view>
+            <view class="s-desc">{{item.desc}}</view>
+          </view>
+          <view class="s-tags">
+            <text class="s-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="section-box shell">
+    <view class="section-title">服务流程</view>
+    <view class="process-row">
+      <block wx:for="{{steps}}" wx:key="num">
+        <view class="step-item">
+          <view class="step-circle">{{item.num}}</view>
+          <view class="step-text">{{item.title}}</view>
+        </view>
+        <view class="step-arrow" wx:if="{{index < steps.length - 1}}">→</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="section-box shell">
+    <view class="section-title">精选案例</view>
+    <swiper class="case-swiper" indicator-dots="true" autoplay="true" interval="4000" circular="true" indicator-active-color="#114a85">
+      <block wx:for="{{cases}}" wx:key="*this">
+        <swiper-item>
+          <view class="case-wrapper">
+            <!-- <image src="{{item}}" mode="aspectFill" class="case-img"></image> -->
+            <image src="{{item}}" mode="aspectFit" class="case-img"></image>
+          </view>
+        </swiper-item>
+      </block>
+    </swiper>
+  </view>
+
+  <view style="height: 140rpx;"></view>
+
+  <view class="bottom-bar">
+    <view class="bar-text">
+      <view class="bar-main">有需求？</view>
+      <view class="bar-sub">工作时间 9:00 - 24:00</view>
+    </view>
+    <button class="consult-btn" bindtap="openContact">立即咨询</button>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showContactModal}}" bindtap="closeModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-header">联系我们</view>
+      
+      <view class="qr-box">
+        <image src="/assets/my.jpg" mode="widthFix" class="qr-img" show-menu-by-longpress="true"></image>
+      </view>
+      
+      <view class="modal-tip">长按识别二维码，或点击下方复制</view>
+      
+      <view class="wx-row" bindtap="copyWx">
+        <text class="wx-label">微信号：</text>
+        <text class="wx-val">{{wechatId}}</text>
+        <view class="copy-tag">复制</view>
+      </view>
+
+      <view class="close-btn" bindtap="closeModal">关闭</view>
+    </view>
+  </view>
+
+</view>

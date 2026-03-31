@@ -1,0 +1,43 @@
+<view class="container hub-page">
+  <view class="bg-decoration ball-1"></view>
+  <view class="bg-decoration ball-2"></view>
+
+  <view class="header">
+    <view>
+      <view class="header-pre">Data Hub</view>
+      <view class="header-title">资源中心</view>
+    </view>
+    <view class="header-action glass-btn" bindtap="goAll">
+      全部资源 <text class="arrow">→</text>
+    </view>
+  </view>
+
+  <view class="card-container">
+    <block wx:for="{{blocks}}" wx:key="key">
+      <view class="data-card card-wide {{item.styleClass}} fade-in-up" 
+            wx:if="{{item.isWide}}"
+            style="animation-delay: {{index * 0.05}}s"
+            bindtap="goBlock" data-url="{{item.url}}">
+        <view class="card-content">
+          <view class="wide-header">
+            <view class="card-icon-box">{{item.iconText}}</view>
+            <view class="card-title">{{item.key}}</view>
+          </view>
+          <view class="card-desc">{{item.desc}}</view>
+        </view>
+        <view class="card-bg-icon">{{item.iconText}}</view>
+      </view>
+
+      <view class="data-card card-normal {{item.styleClass}} fade-in-up" 
+            wx:else
+            style="animation-delay: {{index * 0.05}}s"
+            bindtap="goBlock" data-url="{{item.url}}">
+        <view class="card-top">
+          <view class="card-title">{{item.key}}</view>
+          <view class="card-icon-box">{{item.iconText}}</view>
+        </view>
+        <view class="card-desc">{{item.desc}}</view>
+      </view>
+    </block>
+  </view>
+</view>

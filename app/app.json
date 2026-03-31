@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "pages/home-page/index",
+    "pages/data-hub/index",
+    "pages/data-list/index",
+    "pages/data-detail/index",
+    "pages/my/index",
+    "pages/admin/index",
+    "pages/admin-datasets/index",
+    "pages/admin-dataset-edit/index",
+    "pages/admin-news/index",
+    "pages/admin-news-edit/index",
+    "pages/admin-tutorials/index",
+    "pages/admin-tutorial-edit/index",
+    "pages/feedback/index",
+    "pages/contact-page/index",
+    "pages/tutorial-center/index",
+    "pages/webview/index"
+  ],
+  "subpackages": [
+    { "root": "packages/services", "pages": ["index"] },
+    { "root": "packages/about", "pages": ["index"] }
+  ],
+  "window": {
+    "navigationBarTitleText": "梧桐GIS",
+    "navigationBarBackgroundColor": "#0b1d39",
+    "navigationBarTextStyle": "white",
+    "backgroundTextStyle": "light"
+  },
+  "lazyCodeLoading": "requiredComponents"
+}

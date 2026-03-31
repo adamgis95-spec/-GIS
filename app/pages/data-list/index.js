@@ -1,0 +1,195 @@
+const { datasets: localDatasets } = require("../../utils/datasets");
+const app = getApp();
+
+const CLIENT_CACHE_TTL_MS = 10 * 1000;
+
+function normalizeDatasetsResult(result) {
+  const payload = result && Object.prototype.hasOwnProperty.call(result, "data")
+    ? result.data
+    : result;
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.datasets)) return payload.datasets;
+  if (payload && Array.isArray(payload.list)) return payload.list;
+  return [];
+}
+
+function normalizeTags(tags) {
+  if (Array.isArray(tags)) return tags.map((t) => String(t)).filter(Boolean);
+  if (typeof tags === "string") {
+    return tags
+      .split(/[，,、|/]/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function adaptDatasetItem(item, index) {
+  const rawId = item.id ?? item.dataId ?? item._id ?? index + 1;
+  const id = Number(rawId);
+
+  return {
+    ...item,
+    id: Number.isNaN(id) ? index + 1 : id,
+    name: item.name || item.title || item.datasetName || "未命名数据",
+    desc: item.desc || item.description || item.intro || "",
+    category: item.category || item.cat || "其他",
+    tags: normalizeTags(item.tags),
+    docUrl: item.docUrl || item.link || item.url || "",
+    downloadUrl: item.downloadUrl || item.download || item.fileUrl || ""
+  };
+}
+
+function adaptDatasetList(list) {
+  return (list || []).map((item, index) => adaptDatasetItem(item || {}, index));
+}
+
+Page({
+  data: {
+    categories: ["全部", "GIS数据", "遥感产品", "人文数据", "自然数据", "代码分享", "软件资源", "其他"],
+    currentCategory: "全部",
+    searchQuery: "",
+    filtered: [],
+    datasets: [],
+    loading: true
+  },
+
+  onLoad(options) {
+    const cat = options && options.cat ? decodeURIComponent(options.cat) : "全部";
+    this.initialCategory = cat;
+    this.setData({ currentCategory: cat || "全部" });
+    this.loadDatasets();
+  },
+
+  onPullDownRefresh() {
+    this.setData({ datasets: [], loading: true, searchQuery: "" });
+    this.loadDatasets(() => wx.stopPullDownRefresh());
+  },
+
+  onShow() {
+    if (this.data.loading) return;
+    if (this.shouldRefreshRemote()) {
+      this.loadDatasets();
+      return;
+    }
+    if (app.globalData.datasets && app.globalData.datasets.length && !this.data.searchQuery) {
+      this.setData({ datasets: app.globalData.datasets }, () => this.filterList());
+    }
+  },
+
+  onShareAppMessage() {
+    return {
+      title: "GIS数据资源与遥感产品下载",
+      path: "pages/data-list/index"
+    };
+  },
+
+  onShareTimeline() {
+    return {
+      title: "GIS数据资源与遥感产品下载 - 梧桐GIS"
+    };
+  },
+
+  onCategoryTap(e) {
+    const cat = e.currentTarget.dataset.cat;
+    wx.vibrateShort({ type: "light" });
+    this.setData({ currentCategory: cat, searchQuery: "" }, () => this.filterList());
+  },
+
+  onSearchInput(e) {
+    this.setData({ searchQuery: e.detail.value }, () => this.filterList());
+  },
+
+  onClearSearch() {
+    this.setData({ searchQuery: "" }, () => this.filterList());
+  },
+
+  filterList() {
+    const all = this.data.datasets && this.data.datasets.length
+      ? this.data.datasets
+      : adaptDatasetList(localDatasets);
+    const query = this.data.searchQuery.trim().toLowerCase();
+    const cat = this.data.currentCategory;
+
+    let list = all;
+    if (cat && cat !== "全部") {
+      list = list.filter((item) => item.category === cat);
+    }
+    if (query) {
+      list = list.filter((item) => {
+        const nameMatch = item.name && item.name.toLowerCase().includes(query);
+        const descMatch = item.desc && item.desc.toLowerCase().includes(query);
+        const tagMatch = item.tags && item.tags.some((t) => String(t).toLowerCase().includes(query));
+        return nameMatch || descMatch || tagMatch;
+      });
+    }
+    this.setData({ filtered: list });
+  },
+
+  goDetail(e) {
+    const id = e.currentTarget.dataset.id;
+    wx.navigateTo({ url: `/pages/data-detail/index?id=${id}` });
+  },
+
+  goMore(e) {
+    const cat = e.currentTarget.dataset.cat;
+    if (cat) {
+      this.setData({ currentCategory: cat }, () => {
+        this.filterList();
+        wx.pageScrollTo({ scrollTop: 0, duration: 0 });
+      });
+    }
+  },
+
+  shouldRefreshRemote() {
+    const updatedAt = app.globalData.datasetsUpdatedAt || 0;
+    return !updatedAt || Date.now() - updatedAt > CLIENT_CACHE_TTL_MS;
+  },
+
+  loadDatasets(callback) {
+    this.setData({ loading: true });
+    wx.cloud.callFunction({
+      name: "contentjson",
+      data: { type: "datasets", forceRefresh: true },
+      success: (res) => {
+        const result = res.result || {};
+        if (typeof result.code === "number" && result.code !== 0) {
+          console.error("contentjson datasets returned error", result);
+          wx.showToast({ title: "云端datasets异常", icon: "none" });
+          this.useFallback();
+          return;
+        }
+
+        const list = adaptDatasetList(normalizeDatasetsResult(result));
+        if (list && list.length) {
+          app.globalData.datasets = list;
+          app.globalData.datasetsUpdatedAt = Date.now();
+          this.setData({ datasets: list }, () => this.filterList());
+        } else {
+          console.warn("contentjson datasets empty or invalid", result);
+          wx.showToast({ title: "云端datasets为空", icon: "none" });
+          this.useFallback();
+        }
+      },
+      fail: (err) => {
+        console.error("contentjson datasets failed", err);
+        this.useFallback();
+      },
+      complete: () => {
+        setTimeout(() => {
+          this.setData({ loading: false });
+          if (callback) callback();
+        }, 200);
+      }
+    });
+  },
+
+  useFallback() {
+    const cached = app.globalData.datasets;
+    if (cached && cached.length) {
+      this.setData({ datasets: cached }, () => this.filterList());
+    } else {
+      this.setData({ datasets: adaptDatasetList(localDatasets || []) }, () => this.filterList());
+    }
+  }
+});

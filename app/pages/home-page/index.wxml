@@ -1,0 +1,105 @@
+<view class="page">
+  <view class="intro shell shadow-soft">
+    <view class="intro-copy">
+      <view class="intro-brand">梧桐GIS</view>
+      <view class="intro-text">梧桐GIS营地，点击右侧进入“我的”。</view>
+    </view>
+    <view class="intro-my-wrap" bindtap="openMyPage">
+      <view class="intro-avatar default-avatar">
+        <view class="intro-avatar-head"></view>
+        <view class="intro-avatar-body"></view>
+      </view>
+      <view class="intro-my">{{profileName}}</view>
+    </view>
+  </view>
+
+  <view class="grid-section shell">
+    <view class="section-header">
+      <text class="section-title">核心服务</text>
+    </view>
+    <view class="grid-wrapper">
+      <view class="grid-card" hover-class="pressed" data-url="/pages/data-hub/index" bindtap="goPage">
+        <view class="card-icon-bg bg-blue">
+          <image src="/assets/icons/data.png" mode="aspectFill"></image>
+        </view>
+        <view class="card-info">
+          <view class="grid-title">数据资源</view>
+          <view class="grid-subtitle">基础数据 / 遥感 / 专题</view>
+        </view>
+      </view>
+
+      <view class="grid-card" hover-class="pressed" data-url="/pages/tutorial-center/index" bindtap="goPage">
+        <view class="card-icon-bg bg-green">
+          <image src="/assets/icons/tutorial.png" mode="aspectFill"></image>
+        </view>
+        <view class="card-info">
+          <view class="grid-title">教程中心</view>
+          <view class="grid-subtitle">GIS / Python / GEE 内容</view>
+        </view>
+      </view>
+
+      <view class="grid-card" hover-class="pressed" data-url="/packages/services/index" bindtap="goPage">
+        <view class="card-icon-bg bg-purple">
+          <image src="/assets/icons/service.png" mode="aspectFill"></image>
+        </view>
+        <view class="card-info">
+          <view class="grid-title">技术服务</view>
+          <view class="grid-subtitle">定制分析与可视化支持</view>
+        </view>
+      </view>
+
+      <view class="grid-card" hover-class="pressed" data-url="/pages/feedback/index" bindtap="goPage">
+        <view class="card-icon-bg bg-orange">
+          <image src="/assets/icons/about.png" mode="aspectFill"></image>
+        </view>
+        <view class="card-info">
+          <view class="grid-title">反馈建议</view>
+          <view class="grid-subtitle">提交想要的数据与资源需求</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="news-section shell">
+    <view class="section-header">
+      <text class="section-title">精选动态</text>
+    </view>
+
+    <view class="news-list shadow-soft">
+      <block wx:for="{{newsList}}" wx:key="id">
+        <view class="news-item" hover-class="item-hover" bindtap="openArticle" data-link="{{item.link}}" data-item="{{item}}">
+          <view class="news-content">
+            <view class="news-top">
+              <text class="news-tag {{item.typeClass}}">{{item.typeText}}</text>
+              <text class="news-title">{{item.title}}</text>
+            </view>
+            <view class="news-meta">
+              <text>{{item.date || '最近更新'}}</text>
+              <text class="news-dot">/</text>
+              <text>{{item.views || 0}} 阅读</text>
+            </view>
+          </view>
+
+          <view class="news-arrow">
+            <text class="arrow-icon">></text>
+          </view>
+        </view>
+        <view class="divider" wx:if="{{index < newsList.length - 1}}"></view>
+      </block>
+      <view class="empty-tip" wx:if="{{newsList.length === 0}}">暂无动态，稍后再来。</view>
+    </view>
+  </view>
+
+  <view class="contact-section shell" data-url="/pages/contact-page/index" bindtap="goPage">
+    <view class="contact-bar shadow-soft hover-bright">
+      <view class="contact-left">
+        <view class="contact-icon">联</view>
+        <view class="contact-text">
+          <view class="contact-title">联系我 / 获取合作</view>
+          <view class="contact-sub">如果需要定制服务或资源支持，可以直接联系。</view>
+        </view>
+      </view>
+      <view class="contact-arrow">></view>
+    </view>
+  </view>
+</view>

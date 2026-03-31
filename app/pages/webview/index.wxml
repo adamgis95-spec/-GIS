@@ -1,0 +1,10 @@
+<view class="container">
+  <block wx:if="{{targetUrl}}">
+    <web-view src="{{targetUrl}}"></web-view>
+  </block>
+  <block wx:else>
+    <view class="empty">
+      <text>未提供有效链接</text>
+    </view>
+  </block>
+</view>

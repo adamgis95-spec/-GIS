@@ -1,0 +1,14 @@
+{
+  "libVersion": "3.12.1",
+  "projectname": "%E6%A2%A7%E6%A1%90GIS",
+  "setting": {
+    "urlCheck": true,
+    "coverView": true,
+    "lazyloadPlaceholderEnable": false,
+    "skylineRenderEnable": false,
+    "preloadBackgroundData": false,
+    "autoAudits": false,
+    "showShadowRootInWxmlPanel": true,
+    "compileHotReLoad": true
+  }
+}

@@ -1,0 +1,73 @@
+<view class="loading-box" wx:if="{{loading}}">
+  <view class="spinner"></view>
+  <view class="loading-text">资源加载中...</view>
+</view>
+
+<view class="container" wx:elif="{{item}}">
+  <view class="detail-header">
+    <view class="header-content">
+      <view class="file-icon-box">
+        <image src="/assets/icons/data.png" mode="aspectFit" class="file-icon"></image>
+      </view>
+      <view class="header-text">
+        <view class="title-lg">{{item.name}}</view>
+        <view class="sub-info">{{item.category || '数据资源'}} · {{item.tags[0] || '通用数据'}}</view>
+        <view class="favorite-chip" bindtap="onToggleFavorite">
+          {{isFavorited ? '已收藏' : '加入收藏'}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="main-body">
+    <view class="section-box">
+      <view class="section-title">资源简介</view>
+      <view class="desc-text">{{item.desc}}</view>
+    </view>
+
+    <view class="section-box">
+      <view class="section-title">关键词</view>
+      <view class="tag-row">
+        <block wx:for="{{item.tags}}" wx:key="*this">
+          <view class="tag-pill">{{item}}</view>
+        </block>
+      </view>
+    </view>
+
+    <view class="section-box info-grid">
+      <view class="info-item">
+        <text class="label">收藏状态</text>
+        <text class="value">{{isFavorited ? '已收藏' : '未收藏'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">数据分类</text>
+        <text class="value">{{item.category || '其他'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="label">获取方式</text>
+        <text class="value">{{item.downloadUrl ? '网盘 / 直链' : '见说明文档'}}</text>
+      </view>
+    </view>
+
+    <view style="height: 160rpx;"></view>
+  </view>
+
+  <view class="bottom-bar">
+    <view class="btn-group">
+      <button class="btn-secondary" bindtap="onToggleFavorite" loading="{{favoriteLoading}}">
+        <text>{{isFavorited ? '取消收藏' : '收藏'}}</text>
+      </button>
+      <button class="btn-outline" bindtap="openDoc">
+        <text>查看说明</text>
+      </button>
+      <button class="btn-primary" bindtap="download">
+        <text>获取数据</text>
+      </button>
+    </view>
+  </view>
+</view>
+
+<view class="container error-state" wx:else>
+  <image src="/assets/icons/empty.png" mode="widthFix" style="width:200rpx; opacity:0.5;"></image>
+  <view class="text-muted" style="margin-top:20rpx;">未找到该数据，请返回列表</view>
+</view>

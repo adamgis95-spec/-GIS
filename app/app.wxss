@@ -1,0 +1,92 @@
+/* Global palette & layout */
+page {
+  background: #f5f7fa;
+  color: #333;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+.container {
+  padding: 32rpx;
+}
+.card {
+  background: #fff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: 0 12rpx 36rpx rgba(15, 62, 112, 0.14);
+  margin-bottom: 28rpx;
+}
+
+.title-lg { font-size: 38rpx; font-weight: 700; color: #1c2f4d; }
+.title-md { font-size: 32rpx; font-weight: 700; color: #1c2f4d; }
+.title-sm { font-size: 28rpx; font-weight: 600; color: #1c2f4d; }
+.text-main { color: #333; }
+.text-muted { color: #6c7a90; }
+
+.btn-primary {
+  background: #114a85;
+  color: #fff;
+  border-radius: 14rpx;
+  padding: 18rpx 22rpx;
+  text-align: center;
+  border: none;
+}
+.btn-ghost {
+  background: #fff;
+  color: #114a85;
+  border-radius: 14rpx;
+  padding: 16rpx 20rpx;
+  border: 1rpx solid #d6e1ee;
+}
+
+.pill-row { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.pill {
+  padding: 12rpx 22rpx;
+  border-radius: 999rpx;
+  background: #eef3fb;
+  color: #114a85;
+  border: 1rpx solid #d6e1ee;
+}
+.pill.active {
+  background: #114a85;
+  color: #fff;
+  border-color: #114a85;
+}
+
+.tag {
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: #e8f5ef;
+  color: #1f7a5a;
+  font-size: 22rpx;
+}
+
+.flex { display: flex; }
+.flex-between { justify-content: space-between; }
+.flex-center { align-items: center; }
+.flex-col { display: flex; flex-direction: column; }
+.gap-sm { gap: 12rpx; }
+.gap-md { gap: 18rpx; }
+.gap-lg { gap: 26rpx; }
+
+.thumb-box {
+  width: 180rpx;
+  height: 140rpx;
+  border-radius: 16rpx;
+  background: linear-gradient(135deg,#114a85,#3ca0dc);
+  flex-shrink: 0;
+}
+
+.separator { height: 1rpx; background: #e6edf5; margin: 12rpx 0; }
+.badge-soft { background: #eef3fb; color: #114a85; padding: 8rpx 12rpx; border-radius: 999rpx; font-size: 22rpx; }
+
+/* Forms */
+.form-item { margin-bottom: 20rpx; }
+.label { margin-bottom: 8rpx; font-weight: 600; color: #1c2f4d; }
+input, textarea {
+  width: 100%; padding: 16rpx; border-radius: 12rpx;
+  border: 1rpx solid #d4deed; background: #f9fbff; color: #333;
+}
+.picker { padding: 16rpx; border-radius: 12rpx; border: 1rpx solid #d4deed; background: #f9fbff; color: #333; }
+
+/* Utility cards */
+.section-block { border-left: 6rpx solid #114a85; padding-left: 20rpx; }
+.shadow-soft { box-shadow: 0 10rpx 28rpx rgba(15,62,112,0.12); }

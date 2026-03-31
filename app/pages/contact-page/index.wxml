@@ -1,0 +1,58 @@
+﻿<view class="container">
+  
+  <view class="contact-header">
+    <view class="header-content">
+      <view class="h-title">联系我们</view>
+      <view class="h-sub">期待与您的每一次沟通与合作</view>
+    </view>
+  </view>
+
+  <view class="card profile-card shadow-soft">
+    <view class="profile-left">
+      <image class="avatar" src="/assets/GIS.png" mode="aspectFill"></image>
+      <view class="profile-info">
+        <view class="p-name">梧桐GIS</view>
+        <view class="p-desc">专注地理空间数据与技术服务</view>
+      </view>
+    </view>
+    <view class="copy-btn" bindtap="copyWx">
+      <text>复制微信</text>
+    </view>
+  </view>
+
+  <view class="card qr-section shadow-soft">
+    <view class="section-title">扫码直连</view>
+    <view class="qr-container" bindtap="previewImage">
+      <image class="qr-code-img" src="/assets/my.jpg" mode="widthFix" show-menu-by-longpress="{{true}}"></image>
+    </view>
+    <view class="qr-tip">点击图片预览，或长按保存二维码</view>
+    
+    <button class="save-btn" bindtap="saveQrCode">保存二维码到相册</button>
+  </view>
+
+  <view class="card faq-section shadow-soft">
+    <view class="section-title">常见问题</view>
+    
+    <view class="faq-list">
+      <view class="faq-item">
+        <view class="faq-q">Q: 数据下载链接打不开怎么办？</view>
+        <view class="faq-a">A: 下载链接为百度网盘链接，如有问题联系微信客服获取备用链。</view>
+      </view>
+      <view class="faq-item">
+        <view class="faq-q">Q: 部分数据没有数据说明？</view>
+        <view class="faq-a">A: 我们在持续更新中，后面会陆续补上。</view>
+      </view>
+      <view class="faq-item">
+        <view class="faq-q">Q: 提供发票吗？</view>
+        <view class="faq-a">A: 暂时还不可以，后面会提供该服务。</view>
+      </view>
+      <view class="faq-item">
+        <view class="faq-q">Q: 咨询回复时间？</view>
+        <view class="faq-a">A: 工作日 9:00 - 23:00，我们将尽快回复您的消息。</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer-copyright">Copyright © 2025 WutongGIS</view>
+
+</view>

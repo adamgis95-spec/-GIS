@@ -1,0 +1,80 @@
+<view class="container">
+  <view class="banner shadow-soft">
+    <image class="banner-bg" src="/assets/group.jpg" mode="aspectFill"></image>
+    <view class="banner-mask"></view>
+    <view class="banner-content">
+      <view class="brand-title">梧桐GIS</view>
+      <view class="poem-box">
+        <text class="poem-line">铺床凉满梧桐月</text>
+        <text class="poem-line">月在梧桐缺处明</text>
+      </view>
+      <view class="tags">
+        <text class="tag">GIS</text>
+        <text class="tag">遥感</text>
+        <text class="tag">数据</text>
+        <text class="tag">可视化</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="card intro-card shadow-soft">
+    <view class="card-title">关于我们</view>
+    <view class="text-body">
+      梧桐GIS ，是一个专注于 GIS、遥感（RS）、空间分析与可视化技术的创作团队。
+    </view>
+    <view class="text-body">
+      我们致力于建立<text class="highlight">地理人的学习伙伴关系</text>，涵盖 ArcGIS、GEE、R、Python 等工具流，让科研与工作更得心应手。
+    </view>
+  </view>
+
+  <view class="card shadow-soft">
+    <view class="card-title">我们在做什么</view>
+    
+    <view class="feature-list">
+      <view class="feature-item">
+        <view class="feature-icon">📚</view>
+        <view class="feature-info">
+          <view class="feature-head">GIS 与遥感教程</view>
+          <view class="feature-desc">ArcGIS Pro 制图、GEE 时空分析、Python/R 空间统计，累计发布 200+ 篇原创内容。</view>
+        </view>
+      </view>
+
+      <view class="feature-item">
+        <view class="feature-icon">💾</view>
+        <view class="feature-info">
+          <view class="feature-head">数据资源分享</view>
+          <view class="feature-desc">行政区划、DEM、土地利用、气象遥感数据及教学案例包整理。</view>
+        </view>
+      </view>
+
+      <view class="feature-item">
+        <view class="feature-icon">🛠️</view>
+        <view class="feature-info">
+          <view class="feature-head">专业技术服务</view>
+          <view class="feature-desc">论文制图、数据处理、代码辅导与作业思路指导。</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card contact-card shadow-soft">
+    <view class="card-title">加入社区</view>
+    <view class="text-body">
+      获取真实案例、分享论文图件、交流行业就业信息。请添加微信，欢迎加入我们的交流群。
+    </view>
+    
+    <view class="contact-box" bindtap="copyWx">
+      <view class="contact-left">
+        <view class="contact-label">主理人微信</view>
+        <view class="contact-value">{{wechatId}}</view>
+      </view>
+      <view class="copy-btn">复制</view>
+    </view>
+    <view class="tip-text">点击上方卡片复制，备注“加入交流群”</view>
+  </view>
+
+  <view class="footer">
+    <view>梧桐GIS · 期待与你在地图与数据中相遇</view>
+    <view class="copyright">Copyright © 2025 WutongGIS</view>
+  </view>
+</view>
