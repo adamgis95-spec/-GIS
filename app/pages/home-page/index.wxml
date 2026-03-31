@@ -23,7 +23,7 @@
           <image src="/assets/icons/data.png" mode="aspectFill"></image>
         </view>
         <view class="card-info">
-          <view class="grid-title">数据资源</view>
+          <view class="grid-title">资源中心</view>
           <view class="grid-subtitle">基础数据 / 遥感 / 专题</view>
         </view>
       </view>
