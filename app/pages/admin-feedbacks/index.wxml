@@ -1,0 +1,59 @@
+<view class="page" wx:if="{{isAdmin}}">
+  <view class="hero">
+    <view class="hero-title">用户反馈管理</view>
+    <view class="hero-desc">查看用户提交的资源需求，并在这里直接回复。回复后，用户会在资源反馈页看到你的答复。</view>
+  </view>
+
+  <view class="toolbar">
+    <view class="toolbar-chip {{filter === 'all' ? 'toolbar-chip--active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
+    <view class="toolbar-chip {{filter === 'pending' ? 'toolbar-chip--active' : ''}}" data-filter="pending" bindtap="onFilter">待回复</view>
+    <view class="toolbar-chip {{filter === 'replied' ? 'toolbar-chip--active' : ''}}" data-filter="replied" bindtap="onFilter">已回复</view>
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-text">正在加载反馈...</view>
+  </view>
+
+  <view class="feedback-list" wx:else>
+    <block wx:for="{{filteredList}}" wx:key="_id">
+      <view class="feedback-card">
+        <view class="feedback-card__head">
+          <view>
+            <view class="feedback-card__title">{{item.typeLabel}}</view>
+            <view class="feedback-card__user">{{item.userName}} · {{item.openidShort}}</view>
+          </view>
+          <view class="feedback-card__status {{item.statusClass}}">{{item.statusLabel}}</view>
+        </view>
+
+        <view class="feedback-card__content">{{item.content}}</view>
+        <view class="feedback-card__date">{{item.displayDate}}</view>
+
+        <view class="reply-panel">
+          <view class="reply-panel__title">当前回复</view>
+          <view class="reply-panel__text">{{item.adminReply || '暂未回复'}}</view>
+        </view>
+
+        <view class="reply-editor">
+          <textarea
+            class="reply-input"
+            placeholder="输入管理员回复"
+            placeholder-class="reply-placeholder"
+            value="{{editingId === item._id ? replyDraft : item.adminReply}}"
+            data-id="{{item._id}}"
+            bindfocus="startReply"
+            bindinput="onReplyInput"
+          ></textarea>
+          <button class="reply-btn" data-id="{{item._id}}" bindtap="saveReply" loading="{{savingId === item._id}}">
+            {{item.adminReply ? '更新回复' : '发送回复'}}
+          </button>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty" wx:if="{{filteredList.length === 0}}">当前筛选下没有反馈记录</view>
+  </view>
+</view>
+
+<view class="empty" wx:elif="{{!checking}}">
+  <view class="empty-text">无权限访问</view>
+</view>

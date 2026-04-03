@@ -30,7 +30,7 @@ Page({
   blockAccess() {
     wx.showToast({ title: "无权限访问", icon: "none" });
     setTimeout(() => {
-      wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/my/index" }) });
+      wx.navigateBack({ fail: () => wx.reLaunch({ url: "/pages/my/index" }) });
     }, 500);
   },
 
@@ -47,6 +47,11 @@ Page({
   goTutorials() {
     if (!this.data.isAdmin) return;
     wx.navigateTo({ url: "/pages/admin-tutorials/index" });
+  },
+
+  goFeedbacks() {
+    if (!this.data.isAdmin) return;
+    wx.navigateTo({ url: "/pages/admin-feedbacks/index" });
   },
 
   importAll() {

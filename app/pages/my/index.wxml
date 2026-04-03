@@ -1,17 +1,37 @@
-<view class="page">
-  <view class="profile-card shell" wx:if="{{summary}}">
-    <view class="profile-main">
-      <view class="avatar default-avatar">
-        <view class="avatar-head"></view>
-        <view class="avatar-body"></view>
+<view class="page with-bottom-nav">
+  <view class="topbar">
+    <view class="topbar__inner">
+      <view class="topbar__left">
+        <view class="topbar__menu">
+          <view></view>
+          <view></view>
+          <view></view>
+        </view>
+        <view class="topbar__brand">Wutong GIS</view>
+      </view>
+      <view class="topbar__avatar">
+        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
+      </view>
+    </view>
+  </view>
+
+  <view class="shell profile-hero">
+    <view class="profile-card">
+      <view class="profile-avatar">
+        <image class="profile-avatar__image" src="/assets/newpic.jpg" mode="aspectFill"></image>
       </view>
       <view class="profile-copy">
         <view class="profile-name-row" wx:if="{{!editingNickName}}">
           <view class="profile-name">{{(summary.profile && summary.profile.nickName) || '微信用户'}}</view>
-          <view class="edit-name-btn" bindtap="onEditNickName">修改昵称</view>
+          <view class="profile-edit" bindtap="onEditNickName">修改昵称</view>
+        </view>
+        <view class="profile-sub">梧桐 GIS 个人中心</view>
+        <view class="profile-badges">
+          <view class="profile-badge">收藏 {{summary.stats.datasetFavorites || 0}}</view>
+          <view class="profile-badge profile-badge--blue">反馈 {{summary.stats.feedbackCount || 0}}</view>
         </view>
 
-        <view class="nickname-editor" wx:else>
+        <view class="nickname-editor" wx:if="{{editingNickName}}">
           <input
             class="nickname-input"
             value="{{draftNickName}}"
@@ -24,86 +44,106 @@
             <view class="nickname-btn" bindtap="onSaveNickName">保存</view>
           </view>
         </view>
-
-        <view class="profile-subtitle">这里是放收藏、反馈的梧桐小营地。</view>
       </view>
     </view>
   </view>
 
-  <view class="stats-grid shell" wx:if="{{summary}}">
-    <view class="stat-box">
-      <view class="stat-num">{{summary.stats.datasetFavorites}}</view>
-      <view class="stat-text">资源收藏</view>
-    </view>
-    <view class="stat-box">
-      <view class="stat-num">{{summary.stats.feedbackCount}}</view>
-      <view class="stat-text">反馈记录</view>
-    </view>
-  </view>
-
-  <view class="action-row shell">
-    <view class="action-card" hover-class="card-hover" bindtap="goDataList">
-      <view class="action-title">继续找数据</view>
-      <view class="action-subtitle">回到列表浏览资源</view>
-    </view>
-    <view class="action-card warm" hover-class="card-hover" bindtap="goFeedbackPage">
-      <view class="action-title">提交资源需求</view>
-      <view class="action-subtitle">告诉我你需要哪些数据</view>
-    </view>
-  </view>
-
-  <view class="admin-section shell" wx:if="{{isAdmin}}">
-    <view class="admin-card" hover-class="card-hover" bindtap="goAdminPage">
-      <view class="admin-copy">
-        <view class="admin-title">数据管理后台</view>
-        <view class="admin-desc">管理员可新增、编辑、删除数据，并从旧 JSON 一键导入。</view>
-      </view>
-      <view class="admin-arrow">></view>
-    </view>
-  </view>
-
-  <view class="tab-row shell">
-    <view class="tab {{activeTab === 'favorites' ? 'active' : ''}}" data-tab="favorites" bindtap="onTabTap">
-      我的收藏
-    </view>
-    <view class="tab {{activeTab === 'feedback' ? 'active' : ''}}" data-tab="feedback" bindtap="onTabTap">
-      需求反馈
-    </view>
-  </view>
-
-  <view class="shell section" wx:if="{{activeTab === 'favorites'}}">
-    <block wx:for="{{datasetFavorites}}" wx:key="_id">
-      <view class="list-card" hover-class="card-hover" bindtap="openDataset" data-id="{{item.targetId}}">
-        <view class="card-head">
-          <view class="list-title">{{item.payload.title || '未命名数据'}}</view>
-          <view class="remove-btn" catchtap="onRemoveFavorite" data-item="{{item}}">
-            <text class="remove-icon">x</text>
-          </view>
+  <view class="shell insight-stack">
+    <view class="insight-card insight-card--primary">
+      <view class="insight-card__summary">
+        <view class="insight-metric">
+          <view class="insight-card__value">{{summary.insights.favorite.count || 0}}</view>
+          <view class="insight-card__label">项已收藏</view>
         </view>
-        <view class="list-desc">{{item.payload.desc || item.payload.category || '空间数据资源'}}</view>
-        <view class="list-meta">{{item.displayDate}}</view>
-      </view>
-    </block>
-    <view class="empty-tip" wx:if="{{favoritesLoading}}">正在加载收藏数据...</view>
-    <view class="empty-tip" wx:if="{{!favoritesLoading && datasetFavorites.length === 0}}">还没有收藏数据，快去探索吧。</view>
-  </view>
-
-  <view class="shell section" wx:elif="{{activeTab === 'feedback'}}">
-    <block wx:for="{{feedbackList}}" wx:key="_id">
-      <view class="list-card" hover-class="card-hover">
-        <view class="feedback-head">
-          <view class="feedback-type">{{item.type}}</view>
-          <view class="feedback-status">{{item.status}}</view>
+        <view class="insight-metric insight-metric--secondary">
+          <view class="insight-card__value insight-card__value--minor">{{summary.stats.feedbackCount || 0}}</view>
+          <view class="insight-card__label">条已反馈</view>
         </view>
-        <view class="list-desc full">{{item.content}}</view>
-        <view class="list-meta">{{item.displayDate}}</view>
       </view>
-    </block>
-    <view class="empty-tip" wx:if="{{feedbackLoading}}">正在加载反馈记录...</view>
-    <view class="empty-tip" wx:if="{{!feedbackLoading && feedbackList.length === 0}}">还没有提交过任何反馈记录。</view>
+      <view class="insight-card__bar">
+        <view class="insight-card__bar-fill" style="width: {{summary.insights.favorite.progress || 0}}%;"></view>
+      </view>
+      <view class="insight-card__note">{{summary.insights.favorite.note || '正在生成收藏活跃度'}}</view>
+    </view>
   </view>
 
-  <view class="loading-box" wx:if="{{loading}}">
-    <view class="loading-text">正在同步营地数据...</view>
+  <view class="shell action-grid">
+    <view class="action-card" bindtap="goFavoritesPage">
+      <view class="action-card__icon">藏</view>
+      <view class="action-card__title">我的收藏</view>
+      <view class="action-card__desc">进入独立页面查看和管理收藏内容</view>
+    </view>
+    <view class="action-card" bindtap="goFeedbackPage">
+      <view class="action-card__icon action-card__icon--blue">评</view>
+      <view class="action-card__title">提交反馈</view>
+      <view class="action-card__desc">提交资源需求，同时查看管理员回复</view>
+    </view>
+    <view class="action-card" bindtap="goContactPage">
+      <view class="action-card__icon">联</view>
+      <view class="action-card__title">联系客服</view>
+      <view class="action-card__desc">前往联系方式页面，查看社群与服务入口</view>
+    </view>
+    <view class="action-card" bindtap="showComingSoon">
+      <view class="action-card__icon action-card__icon--gray">学</view>
+      <view class="action-card__title">学习记录</view>
+      <view class="action-card__desc">查看学习进度与后续学习内容</view>
+    </view>
+  </view>
+
+  <view class="shell settings-wrap">
+    <view class="settings-list editorial-card">
+      <view class="settings-item" bindtap="goAboutPage">
+        <view class="settings-item__left">
+          <view class="settings-item__icon">关</view>
+          <view class="settings-item__label">关于梧桐</view>
+        </view>
+        <view class="settings-item__right">进入</view>
+      </view>
+      <view class="settings-item" bindtap="showAccountInfo">
+        <view class="settings-item__left">
+          <view class="settings-item__icon settings-item__icon--blue">安</view>
+          <view class="settings-item__label">账号与安全</view>
+        </view>
+        <view class="settings-item__right">说明</view>
+      </view>
+      <view class="settings-item settings-item--last" bindtap="showPrivacyInfo">
+        <view class="settings-item__left">
+          <view class="settings-item__icon settings-item__icon--gray">隐</view>
+          <view class="settings-item__label">隐私说明</view>
+        </view>
+        <view class="settings-item__right">查看</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="shell admin-wrap" wx:if="{{isAdmin}}">
+    <view class="admin-card" bindtap="goAdminPage">
+      <view class="admin-card__title">管理员后台</view>
+      <view class="admin-card__desc">进入后台继续管理数据、教程、新闻和用户反馈。</view>
+      <view class="admin-card__cta">进入后台</view>
+    </view>
+  </view>
+
+  <view class="bottom-nav">
+    <view class="bottom-nav__item" data-url="/pages/home-page/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">首页</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/data-list/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">数据</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">教程</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/packages/services/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">服务</text>
+    </view>
+    <view class="bottom-nav__item bottom-nav__item--active" data-url="/pages/my/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">我的</text>
+    </view>
   </view>
 </view>

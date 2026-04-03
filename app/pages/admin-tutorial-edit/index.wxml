@@ -5,9 +5,26 @@
     <view class="field"><view class="label">简介</view><textarea class="textarea" value="{{form.desc}}" data-field="desc" bindinput="onFieldInput" placeholder="请输入简介"></textarea></view>
     <view class="field"><view class="label">日期</view><input class="input" value="{{form.date}}" data-field="date" bindinput="onFieldInput" placeholder="例如 2025-12-03" /></view>
     <view class="field"><view class="label">阅读量</view><input class="input" value="{{form.views}}" data-field="views" bindinput="onFieldInput" placeholder="例如 4.9k" /></view>
+    <view class="field">
+      <view class="label">封面图片</view>
+      <view class="image-panel">
+        <view class="image-preview" wx:if="{{coverPreview}}">
+          <image class="image-preview__img" src="{{coverPreview}}" mode="aspectFill"></image>
+          <view class="image-preview__actions">
+            <view class="image-action" bindtap="onChooseImage">{{uploadingImage ? '上传中...' : '更换图片'}}</view>
+            <view class="image-action image-action--ghost" bindtap="onClearImage">移除</view>
+          </view>
+        </view>
+        <view class="image-empty" wx:else bindtap="onChooseImage">
+          <view class="image-empty__icon">图</view>
+          <view class="image-empty__title">{{uploadingImage ? '正在上传图片...' : '从手机相册选择教程封面'}}</view>
+          <view class="image-empty__desc">上传后，教程中心的大图卡片和列表缩略图会优先使用这张图片。</view>
+        </view>
+      </view>
+    </view>
     <view class="field"><view class="label">链接</view><input class="input" value="{{form.url}}" data-field="url" bindinput="onFieldInput" placeholder="请输入文章链接" /></view>
     <view class="field"><view class="label">发布状态</view><switch checked="{{form.status === 'published'}}" bindchange="onStatusChange" color="#112A46" /></view>
-    <view class="tip">cover 默认可留空，这一版后台不强制维护。</view>
+    <view class="tip">如果不上传封面，教程中心会继续显示旧的空白图片位。</view>
   </view>
   <view class="submit" bindtap="onSubmit">{{saving ? '保存中...' : '保存教程'}}</view>
 </view>

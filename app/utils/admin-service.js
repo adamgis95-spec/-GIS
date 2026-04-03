@@ -98,6 +98,24 @@ async function importAllContentFromStorage() {
   return ensureOk(result, "import content failed");
 }
 
+async function listAdminFeedback() {
+  const result = await callCloud("admin", {
+    action: "listFeedback"
+  });
+  return ensureOk(result, "load feedback failed");
+}
+
+async function replyAdminFeedback(docId, reply) {
+  const result = await callCloud("admin", {
+    action: "replyFeedback",
+    payload: {
+      docId,
+      reply
+    }
+  });
+  return ensureOk(result, "reply feedback failed");
+}
+
 module.exports = {
   fetchAdminProfile,
   getCachedAdminProfile,
@@ -105,5 +123,7 @@ module.exports = {
   getAdminContent,
   saveAdminContent,
   deleteAdminContent,
-  importAllContentFromStorage
+  importAllContentFromStorage,
+  listAdminFeedback,
+  replyAdminFeedback
 };

@@ -1,4 +1,11 @@
+const app = getApp();
+const { datasets: localDatasets } = require("../../utils/datasets");
 const { fetchUserSummary, getCachedUserSummary } = require("../../utils/user-service");
+const { resolveItemsFileFields } = require("../../utils/cloud-file");
+
+const CLIENT_CACHE_TTL_MS = 10 * 1000;
+const CARD_TONES = ["green", "blue", "earth"];
+const DEFAULT_THUMBNAIL = "linear-gradient(135deg,#1c6dd0,#5ad0ff)";
 
 function normalizeNewsResult(result) {
   const payload = result && result.data;
@@ -8,46 +15,204 @@ function normalizeNewsResult(result) {
   return [];
 }
 
+function inferNewsMode(item = {}) {
+  if (item.mode === "text" || item.type === "text") return "text";
+  if (item.mode === "article" || item.type === "article") return "article";
+  if (item.type === "data") return "data";
+  return item.link ? "article" : "text";
+}
+
 function decorateNewsList(list) {
   return (list || []).map((item) => {
-    const isData = item.type === "data";
+    const mode = inferNewsMode(item);
+    const isData = mode === "data";
+    const isText = mode === "text";
     return {
       ...item,
-      typeText: isData ? "数据" : "文章",
-      typeClass: isData ? "tag-data" : "tag-article"
+      mode,
+      isPinned: Boolean(item.isPinned),
+      content: item.content || item.desc || "",
+      preview: buildShortText(
+        isText ? (item.content || item.desc || "") : (item.desc || item.title || ""),
+        isText ? "点击查看完整动态" : (isData ? "点击查看对应数据详情" : "点击查看公众号原文")
+      ),
+      typeText: isData ? "数据" : (isText ? "文字动态" : "公众号文章"),
+      typeClass: isData ? "tag-data" : (isText ? "tag-text" : "tag-article")
     };
   });
+}
+
+function normalizeDatasetsResult(result) {
+  const payload = result && Object.prototype.hasOwnProperty.call(result, "data")
+    ? result.data
+    : result;
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.datasets)) return payload.datasets;
+  if (payload && Array.isArray(payload.list)) return payload.list;
+  return [];
+}
+
+function normalizeTags(tags) {
+  if (Array.isArray(tags)) return tags.map((tag) => String(tag)).filter(Boolean);
+  if (typeof tags === "string") {
+    return tags
+      .split(/[，,、/]/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
+  }
+  return [];
+}
+
+function buildShortText(value, fallback = "") {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (!text) return fallback;
+  const sentence = text.split(/[。！？!?；;\n]/).map((item) => item.trim()).find(Boolean) || text;
+  if (sentence.length <= 42) return sentence;
+  return `${sentence.slice(0, 42).trim()}...`;
+}
+
+function isImageThumbnail(value) {
+  if (typeof value !== "string") return false;
+  return /^(cloud|https?):\/\//.test(value) || value.startsWith("wxfile://") || value.startsWith("data:image/");
+}
+
+function adaptDatasetItem(item, index) {
+  const rawId = item.id ?? item.dataId ?? item._id ?? index + 1;
+  const id = Number(rawId);
+  const thumbnail = item.thumbnail || item.cover || item.image || "";
+  const thumbnailIsImage = isImageThumbnail(thumbnail);
+  return {
+    ...item,
+    id: Number.isNaN(id) ? index + 1 : id,
+    name: item.name || item.title || item.datasetName || "未命名数据",
+    desc: item.desc || item.description || item.intro || "",
+    summary: buildShortText(item.desc || item.description || item.intro || "", "点击查看数据详情与下载信息"),
+    category: item.category || item.cat || "其他",
+    tags: normalizeTags(item.tags),
+    docUrl: item.docUrl || item.link || item.url || "",
+    downloadUrl: item.downloadUrl || item.download || item.fileUrl || "",
+    thumbnail,
+    thumbnailIsImage,
+    thumbnailGradient: thumbnailIsImage ? DEFAULT_THUMBNAIL : (thumbnail || DEFAULT_THUMBNAIL)
+  };
+}
+
+function adaptDatasetList(list) {
+  return (list || []).map((item, index) => adaptDatasetItem(item || {}, index));
+}
+
+function parseDateValue(value) {
+  if (!value) return 0;
+  const time = new Date(value).getTime();
+  return Number.isNaN(time) ? 0 : time;
+}
+
+function getDatasetSortValue(item) {
+  const dateFields = [
+    item.updatedAt,
+    item.updateTime,
+    item.createdAt,
+    item.createTime,
+    item.publishAt,
+    item.publishTime,
+    item.date
+  ];
+
+  for (let index = 0; index < dateFields.length; index += 1) {
+    const time = parseDateValue(dateFields[index]);
+    if (time) return time;
+  }
+
+  return Number(item.id) || 0;
+}
+
+function getNewsSortValue(item) {
+  return parseDateValue(item.date) || Number(item.id) || 0;
+}
+
+function sortNewsList(list) {
+  return (list || []).slice().sort((a, b) => {
+    const pinnedDiff = Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned));
+    if (pinnedDiff) return pinnedDiff;
+    return getNewsSortValue(b) - getNewsSortValue(a);
+  });
+}
+
+function buildResourceHighlights(list) {
+  return (list || [])
+    .slice()
+    .sort((a, b) => getDatasetSortValue(b) - getDatasetSortValue(a))
+    .slice(0, 3)
+    .map((item, index) => ({
+      id: item.id,
+      title: item.name,
+      desc: item.summary || item.tags.join(" / ") || "点击查看数据详情与下载信息",
+      badge: item.category || "DATASET",
+      tone: CARD_TONES[index % CARD_TONES.length],
+      thumbnail: item.thumbnail,
+      thumbnailIsImage: item.thumbnailIsImage,
+      thumbnailGradient: item.thumbnailGradient
+    }));
 }
 
 Page({
   data: {
     newsList: [],
-    profileName: "微信用户"
+    leadNews: null,
+    sideNews: [],
+    profileName: "微信用户",
+    resourceHighlights: [],
+    tutorialHighlights: [
+      {
+        tag: "GEE 专题",
+        title: "Google Earth Engine 遥感分析教程",
+        meta: "进入 GEE 分类",
+        tone: "green",
+        url: "/pages/tutorial-center/index?cat=GEE"
+      },
+      {
+        tag: "R 专题",
+        title: "R 语言空间分析与可视化教程",
+        meta: "进入 R 分类",
+        tone: "blue",
+        url: "/pages/tutorial-center/index?cat=R"
+      }
+    ]
   },
 
   onLoad() {
     this.fetchNews();
     this.loadProfileInfo();
+    this.loadDatasetHighlights();
   },
 
   onShow() {
     this.loadProfileInfo({ preferCache: true });
+    if (this.shouldRefreshDatasets()) {
+      this.loadDatasetHighlights();
+    } else if (app.globalData.datasets && app.globalData.datasets.length) {
+      this.setData({ resourceHighlights: buildResourceHighlights(app.globalData.datasets) });
+    }
   },
 
   onPullDownRefresh() {
-    Promise.allSettled([this.fetchNews(), this.loadProfileInfo()]).finally(() => wx.stopPullDownRefresh());
+    Promise.allSettled([
+      this.fetchNews(),
+      this.loadProfileInfo(),
+      this.loadDatasetHighlights(true)
+    ]).finally(() => wx.stopPullDownRefresh());
   },
 
   onShareAppMessage() {
     return {
-      title: "梧桐GIS - 专业地理信息数据与教程",
+      title: "梧桐GIS - 数据、教程与技术服务",
       path: "/pages/home-page/index"
     };
   },
 
   onShareTimeline() {
     return {
-      title: "梧桐GIS - 专业地理信息数据与教程"
+      title: "梧桐GIS - 数据、教程与技术服务"
     };
   },
 
@@ -62,9 +227,7 @@ Page({
     const cached = getCachedUserSummary();
     if (cached) {
       this.applyProfileSummary(cached);
-      if (preferCache) {
-        return Promise.resolve(cached);
-      }
+      if (preferCache) return Promise.resolve(cached);
     }
 
     return fetchUserSummary({ maxAgeMs: preferCache ? 60 * 1000 : 0 })
@@ -76,14 +239,71 @@ Page({
       });
   },
 
+  shouldRefreshDatasets() {
+    const updatedAt = app.globalData.datasetsUpdatedAt || 0;
+    return !updatedAt || Date.now() - updatedAt > CLIENT_CACHE_TTL_MS;
+  },
+
+  loadDatasetHighlights(forceRefresh = false) {
+    if (!forceRefresh && !this.shouldRefreshDatasets() && app.globalData.datasets.length) {
+      this.setData({ resourceHighlights: buildResourceHighlights(app.globalData.datasets) });
+      return Promise.resolve(app.globalData.datasets);
+    }
+
+    return new Promise((resolve) => {
+      wx.cloud.callFunction({
+        name: "contentjson",
+        data: { type: "datasets", forceRefresh: true },
+        success: (res) => {
+          const result = res.result || {};
+          if (typeof result.code === "number" && result.code !== 0) {
+            console.error("contentjson datasets returned error", result);
+            this.useDatasetFallback();
+            resolve([]);
+            return;
+          }
+
+          const list = adaptDatasetList(normalizeDatasetsResult(result));
+          resolveItemsFileFields(list, ["thumbnail"]).then((resolvedList) => {
+            if (resolvedList.length) {
+              app.globalData.datasets = resolvedList;
+              app.globalData.datasetsUpdatedAt = Date.now();
+              this.setData({ resourceHighlights: buildResourceHighlights(resolvedList) });
+              resolve(resolvedList);
+              return;
+            }
+
+            this.useDatasetFallback();
+            resolve([]);
+          });
+        },
+        fail: (err) => {
+          console.error("load datasets failed", err);
+          this.useDatasetFallback();
+          resolve([]);
+        }
+      });
+    });
+  },
+
+  useDatasetFallback() {
+    const fallback = app.globalData.datasets && app.globalData.datasets.length
+      ? app.globalData.datasets
+      : adaptDatasetList(localDatasets || []);
+    this.setData({ resourceHighlights: buildResourceHighlights(fallback) });
+  },
+
   fetchNews() {
     return new Promise((resolve) => {
       wx.cloud.callFunction({
         name: "contentjson",
         data: { type: "news" },
         success: (res) => {
+          const newsList = sortNewsList(decorateNewsList(normalizeNewsResult(res.result))).slice(0, 3);
           this.setData({
-            newsList: decorateNewsList(normalizeNewsResult(res.result))
+            newsList,
+            leadNews: newsList[0] || null,
+            sideNews: newsList.slice(1, 3)
           });
         },
         fail: (err) => {
@@ -98,15 +318,48 @@ Page({
     wx.navigateTo({ url: "/pages/my/index" });
   },
 
+  openSearchPanel() {
+    wx.showActionSheet({
+      itemList: ["数据资源中心", "教程中心", "技术服务"],
+      success: (res) => {
+        const actions = [
+          "/pages/data-list/index",
+          "/pages/tutorial-center/index",
+          "/packages/services/index"
+        ];
+        const target = actions[res.tapIndex];
+        if (!target) return;
+        wx.navigateTo({ url: target });
+      }
+    });
+  },
+
+  openDatasetCard(e) {
+    const id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: `/pages/data-detail/index?id=${id}` });
+  },
+
   openArticle(e) {
     const item = e.currentTarget.dataset.item || {};
-    if (item.type === "data") {
+    const mode = inferNewsMode(item);
+    if (mode === "data") {
       const targetId = item.dataId || item.id;
       if (!targetId) {
-        wx.showToast({ title: "数据 ID 缺失", icon: "none" });
+        wx.showToast({ title: "缺少数据ID", icon: "none" });
         return;
       }
       wx.navigateTo({ url: `/pages/data-detail/index?id=${targetId}` });
+      return;
+    }
+
+    if (mode === "text") {
+      wx.showModal({
+        title: item.title || "平台动态",
+        content: item.content || item.preview || "暂无内容",
+        showCancel: false,
+        confirmText: "关闭"
+      });
       return;
     }
 
@@ -141,5 +394,11 @@ Page({
   goPage(e) {
     const url = e.currentTarget.dataset.url;
     if (url) wx.navigateTo({ url });
+  },
+
+  switchMainTab(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url || `/${this.route}` === url) return;
+    wx.reLaunch({ url });
   }
 });

@@ -1,93 +1,115 @@
-﻿<view class="container">
-  
-  <view class="header-section">
-    <view class="header-bg-mask"></view>
-    <view class="header-content">
-      <view class="header-title">专业 GIS 技术解决方案</view>
-      <view class="header-sub">累计服务 1000+ 科研人员与团队</view>
-      <view class="header-tags">
-        <text class="ht-item">✔ 源码交付</text>
-        <text class="ht-item">✔ 严格保密</text>
-        <text class="ht-item">✔ 售后无忧</text>
+<view class="page with-bottom-nav">
+  <view class="topbar">
+    <view class="topbar__inner">
+      <view class="topbar__left">
+        <view class="topbar__menu">
+          <view></view>
+          <view></view>
+          <view></view>
+        </view>
+        <view class="topbar__brand">Wutong GIS</view>
+      </view>
+      <view class="topbar__avatar" bindtap="openMyPage">
+        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
       </view>
     </view>
   </view>
 
-  <view class="section-box shell top-offset">
-    <view class="section-title">核心服务</view>
+  <view class="shell service-hero">
+    <view class="service-hero__badge">PROFESSIONAL SUPPORT</view>
+    <view class="service-hero__title">梧桐地理技术服务</view>
+    <view class="service-hero__desc">为科研、课程项目和制图需求提供更明确的技术支持。</view>
+    <view class="service-hero__mark">◎</view>
+  </view>
+
+  <view class="shell service-block">
+    <view class="service-block__title">核心服务领域</view>
     <view class="service-grid">
       <block wx:for="{{services}}" wx:key="id">
-        <view class="service-card" bindtap="openContact">
-          <view class="icon-wrapper">
-            <image src="{{item.icon}}" mode="aspectFit" class="s-icon"></image>
-          </view>
-          <view class="s-info">
-            <view class="s-name">{{item.name}}</view>
-            <view class="s-desc">{{item.desc}}</view>
-          </view>
-          <view class="s-tags">
-            <text class="s-tag" wx:for="{{item.tags}}" wx:key="*this" wx:for-item="tag">{{tag}}</text>
-          </view>
+        <view class="service-card service-card--{{index}}" bindtap="openContact">
+          <image src="{{item.icon}}" mode="aspectFit" class="service-card__icon"></image>
+          <view class="service-card__title">{{item.name}}</view>
+          <view class="service-card__desc">{{item.desc}}</view>
         </view>
       </block>
     </view>
   </view>
 
-  <view class="section-box shell">
-    <view class="section-title">服务流程</view>
-    <view class="process-row">
+  <view class="shell service-block">
+    <view class="service-block__title">服务流程</view>
+    <view class="workflow-card">
+      <view class="workflow-line"></view>
       <block wx:for="{{steps}}" wx:key="num">
-        <view class="step-item">
-          <view class="step-circle">{{item.num}}</view>
-          <view class="step-text">{{item.title}}</view>
+        <view class="workflow-item">
+          <view class="workflow-index {{index < 2 ? 'workflow-index--done' : ''}}">{{index + 1}}</view>
+          <view class="workflow-copy">
+            <view class="workflow-title">{{item.title}}</view>
+            <view class="workflow-desc">{{item.desc}}</view>
+          </view>
         </view>
-        <view class="step-arrow" wx:if="{{index < steps.length - 1}}">→</view>
       </block>
     </view>
   </view>
 
-  <view class="section-box shell">
-    <view class="section-title">精选案例</view>
-    <swiper class="case-swiper" indicator-dots="true" autoplay="true" interval="4000" circular="true" indicator-active-color="#114a85">
+  <view class="shell service-block">
+    <view class="service-block__title">精选案例</view>
+    <swiper class="case-swiper" indicator-dots="true" autoplay="true" interval="4000" circular="true" indicator-active-color="#154212">
       <block wx:for="{{cases}}" wx:key="*this">
         <swiper-item>
-          <view class="case-wrapper">
-            <!-- <image src="{{item}}" mode="aspectFill" class="case-img"></image> -->
-            <image src="{{item}}" mode="aspectFit" class="case-img"></image>
+          <view class="case-card">
+            <image src="{{item}}" mode="aspectFit" class="case-card__img"></image>
           </view>
         </swiper-item>
       </block>
     </swiper>
   </view>
 
-  <view style="height: 140rpx;"></view>
+  <view class="shell cta-card">
+    <view class="cta-card__title">准备好开始了吗？</view>
+    <view class="cta-card__desc">点击下方按钮，继续使用你当前已有的咨询弹窗和联系方式。</view>
+    <button class="cta-card__button" bindtap="openContact">立即咨询</button>
+  </view>
 
-  <view class="bottom-bar">
-    <view class="bar-text">
-      <view class="bar-main">有需求？</view>
-      <view class="bar-sub">工作时间 9:00 - 24:00</view>
-    </view>
-    <button class="consult-btn" bindtap="openContact">立即咨询</button>
+  <view class="shell trust-row">
+    <view class="trust-item">100% 原创承诺</view>
+    <view class="trust-item">准时交付保障</view>
+    <view class="trust-item">学术隐私加密</view>
   </view>
 
   <view class="modal-mask" wx:if="{{showContactModal}}" bindtap="closeModal">
     <view class="modal-content" catchtap="preventClose">
-      <view class="modal-header">联系我们</view>
-      
-      <view class="qr-box">
-        <image src="/assets/my.jpg" mode="widthFix" class="qr-img" show-menu-by-longpress="true"></image>
+      <view class="modal-title">联系我们</view>
+      <image src="/assets/my.jpg" mode="widthFix" class="modal-qr" show-menu-by-longpress="true"></image>
+      <view class="modal-tip">长按识别二维码，或点击下方复制微信号</view>
+      <view class="modal-copy" bindtap="copyWx">
+        <text class="modal-copy__label">微信号</text>
+        <text class="modal-copy__value">{{wechatId}}</text>
+        <text class="modal-copy__btn">复制</text>
       </view>
-      
-      <view class="modal-tip">长按识别二维码，或点击下方复制</view>
-      
-      <view class="wx-row" bindtap="copyWx">
-        <text class="wx-label">微信号：</text>
-        <text class="wx-val">{{wechatId}}</text>
-        <view class="copy-tag">复制</view>
-      </view>
-
-      <view class="close-btn" bindtap="closeModal">关闭</view>
+      <view class="modal-close" bindtap="closeModal">关闭</view>
     </view>
   </view>
 
+  <view class="bottom-nav">
+    <view class="bottom-nav__item" data-url="/pages/home-page/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">首页</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/data-list/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">数据</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">教程</text>
+    </view>
+    <view class="bottom-nav__item bottom-nav__item--active" data-url="/packages/services/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">服务</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/my/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">我的</text>
+    </view>
+  </view>
 </view>

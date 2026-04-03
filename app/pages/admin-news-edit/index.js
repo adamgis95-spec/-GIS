@@ -1,26 +1,37 @@
 const { fetchAdminProfile, getAdminContent, saveAdminContent } = require("../../utils/admin-service");
 
-const TYPE_OPTIONS = ["article", "data"];
-const TYPE_CLASS_OPTIONS = ["tag-article", "tag-data"];
+const MODE_OPTIONS = [
+  { label: "文字类", value: "text" },
+  { label: "公众号链接类", value: "article" }
+];
+
+function getModeIndex(mode) {
+  const index = MODE_OPTIONS.findIndex((item) => item.value === mode);
+  return index < 0 ? 0 : index;
+}
+
+function inferMode(item = {}) {
+  if (item.mode === "article" || item.type === "article") return "article";
+  if (item.mode === "text" || item.type === "text") return "text";
+  return item.link ? "article" : "text";
+}
 
 Page({
   data: {
     checking: true,
     saving: false,
-    typeOptions: TYPE_OPTIONS,
-    typeIndex: 0,
-    typeClassOptions: TYPE_CLASS_OPTIONS,
-    typeClassIndex: 0,
+    modeLabels: MODE_OPTIONS.map((item) => item.label),
+    modeIndex: 0,
     form: {
       _id: "",
       id: "",
       title: "",
-      type: TYPE_OPTIONS[0],
-      typeClass: TYPE_CLASS_OPTIONS[0],
+      mode: MODE_OPTIONS[0].value,
+      content: "",
       link: "",
-      dataId: "",
       date: "",
       views: "",
+      isPinned: false,
       status: "published"
     }
   },
@@ -34,34 +45,34 @@ Page({
   },
 
   ensureAdmin() {
-    return fetchAdminProfile({ force: true }).then((profile) => {
-      const ok = Boolean(profile && profile.isAdmin);
-      if (!ok) {
-        wx.showToast({ title: "无权限访问", icon: "none" });
-      }
-      return ok;
-    }).catch(() => false);
+    return fetchAdminProfile({ force: true })
+      .then((profile) => {
+        const ok = Boolean(profile && profile.isAdmin);
+        if (!ok) {
+          wx.showToast({ title: "无权限访问", icon: "none" });
+        }
+        return ok;
+      })
+      .catch(() => false);
   },
 
   loadDetail() {
     return getAdminContent("news", this.docId)
       .then((item) => {
-        const typeIndex = Math.max(0, TYPE_OPTIONS.indexOf(item.type));
-        const typeClassIndex = Math.max(0, TYPE_CLASS_OPTIONS.indexOf(item.typeClass));
+        const mode = inferMode(item);
         this.setData({
           checking: false,
-          typeIndex,
-          typeClassIndex,
+          modeIndex: getModeIndex(mode),
           form: {
             _id: item._id || "",
             id: item.id || "",
             title: item.title || "",
-            type: item.type || TYPE_OPTIONS[0],
-            typeClass: item.typeClass || TYPE_CLASS_OPTIONS[0],
+            mode,
+            content: item.content || item.desc || "",
             link: item.link || "",
-            dataId: item.dataId || "",
             date: item.date || "",
             views: item.views || "",
+            isPinned: Boolean(item.isPinned),
             status: item.status || "published"
           }
         });
@@ -77,20 +88,16 @@ Page({
     this.setData({ [`form.${field}`]: e.detail.value || "" });
   },
 
-  onTypeChange(e) {
-    const typeIndex = Number(e.detail.value) || 0;
+  onModeChange(e) {
+    const modeIndex = Number(e.detail.value) || 0;
     this.setData({
-      typeIndex,
-      "form.type": TYPE_OPTIONS[typeIndex]
+      modeIndex,
+      "form.mode": MODE_OPTIONS[modeIndex].value
     });
   },
 
-  onTypeClassChange(e) {
-    const typeClassIndex = Number(e.detail.value) || 0;
-    this.setData({
-      typeClassIndex,
-      "form.typeClass": TYPE_CLASS_OPTIONS[typeClassIndex]
-    });
+  onPinnedChange(e) {
+    this.setData({ "form.isPinned": Boolean(e.detail.value) });
   },
 
   onStatusChange(e) {
@@ -98,11 +105,21 @@ Page({
   },
 
   onSubmit() {
+    if (this.data.saving) return;
     const form = this.data.form;
     if (!form.title.trim()) {
       wx.showToast({ title: "请输入标题", icon: "none" });
       return;
     }
+    if (form.mode === "text" && !String(form.content || "").trim()) {
+      wx.showToast({ title: "请输入文字内容", icon: "none" });
+      return;
+    }
+    if (form.mode === "article" && !String(form.link || "").trim()) {
+      wx.showToast({ title: "请输入文章链接", icon: "none" });
+      return;
+    }
+
     this.setData({ saving: true });
     saveAdminContent("news", form)
       .then(() => {
@@ -111,7 +128,10 @@ Page({
       })
       .catch((err) => {
         console.error("save news failed", err);
-        wx.showToast({ title: "保存失败", icon: "none" });
+        wx.showToast({
+          title: err && err.message ? err.message : "保存失败",
+          icon: "none"
+        });
       })
       .finally(() => this.setData({ saving: false }));
   }

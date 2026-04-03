@@ -26,6 +26,7 @@ const CONTENT_CONFIG = {
     collection: "news",
     publishedWhere: { status: "published" },
     orderBy: [
+      ["isPinned", "desc"],
       ["date", "desc"],
       ["id", "desc"]
     ]
@@ -96,6 +97,54 @@ function getContentConfig(type) {
   return config;
 }
 
+function collectCloudFileIds(list, fields) {
+  const fileIds = [];
+  (list || []).forEach((item) => {
+    (fields || []).forEach((field) => {
+      const value = item && item[field];
+      if (typeof value === "string" && /^cloud:\/\//.test(value) && !fileIds.includes(value)) {
+        fileIds.push(value);
+      }
+    });
+  });
+  return fileIds;
+}
+
+async function resolveCloudFileFields(list, fields) {
+  const sourceList = Array.isArray(list) ? list : [];
+  const fileIds = collectCloudFileIds(sourceList, fields);
+  if (!fileIds.length) return sourceList;
+
+  const tempRes = await cloud.getTempFileURL({ fileList: fileIds });
+  const tempMap = (tempRes.fileList || []).reduce((acc, item) => {
+    if (item && item.fileID && item.tempFileURL) {
+      acc[item.fileID] = item.tempFileURL;
+    }
+    return acc;
+  }, {});
+
+  return sourceList.map((item) => {
+    const nextItem = { ...(item || {}) };
+    (fields || []).forEach((field) => {
+      const value = nextItem[field];
+      if (typeof value === "string" && tempMap[value]) {
+        nextItem[field] = tempMap[value];
+      }
+    });
+    return nextItem;
+  });
+}
+
+async function normalizeClientContent(type, list) {
+  if (type === "datasets") {
+    return resolveCloudFileFields(list, ["thumbnail"]);
+  }
+  if (type === "tutorials") {
+    return resolveCloudFileFields(list, ["cover"]);
+  }
+  return list;
+}
+
 function buildPublishedQuery(type) {
   const config = getContentConfig(type);
   let query = db.collection(config.collection).where(config.publishedWhere);
@@ -141,15 +190,16 @@ async function getDatabaseFirstData(type, forceRefresh) {
 
   const dbList = await listPublishedContent(type);
   if (dbList.length) {
+    const normalizedDbList = await normalizeClientContent(type, dbList);
     memoryCache.set(type, {
-      data: dbList,
+      data: normalizedDbList,
       source: "database",
       updatedAt: now
     });
     return {
       code: 0,
       message: "ok",
-      data: dbList,
+      data: normalizedDbList,
       meta: { type, source: "database", cache: "miss" }
     };
   }
@@ -158,15 +208,16 @@ async function getDatabaseFirstData(type, forceRefresh) {
   const fileID = configMap[type];
   const downloadRes = await cloud.downloadFile({ fileID });
   const parsed = parseJsonBuffer(downloadRes.fileContent, type);
+  const normalizedParsed = await normalizeClientContent(type, parsed);
   memoryCache.set(type, {
-    data: parsed,
+    data: normalizedParsed,
     source: "storage",
     updatedAt: now
   });
   return {
     code: 0,
     message: "ok",
-    data: parsed,
+    data: normalizedParsed,
     meta: { type, source: "storage", cache: "miss", fileID }
   };
 }

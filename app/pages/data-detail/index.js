@@ -1,8 +1,10 @@
 const { datasets: localDatasets } = require("../../utils/datasets");
 const { getFavoriteStatus, toggleFavorite } = require("../../utils/user-service");
+const { resolveItemsFileFields } = require("../../utils/cloud-file");
 const app = getApp();
 
 const CLIENT_CACHE_TTL_MS = 10 * 1000;
+const DEFAULT_THUMBNAIL = "linear-gradient(135deg,#1c6dd0,#5ad0ff)";
 
 function normalizeDatasetsResult(result) {
   const payload = result && Object.prototype.hasOwnProperty.call(result, "data")
@@ -25,19 +27,38 @@ function normalizeTags(tags) {
   return [];
 }
 
+function buildShortText(value, fallback = "") {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  if (!text) return fallback;
+  const sentence = text.split(/[。！？!?；;\n]/).map((item) => item.trim()).find(Boolean) || text;
+  if (sentence.length <= 52) return sentence;
+  return `${sentence.slice(0, 52).trim()}...`;
+}
+
+function isImageThumbnail(value) {
+  if (typeof value !== "string") return false;
+  return /^(cloud|https?):\/\//.test(value) || value.startsWith("wxfile://") || value.startsWith("data:image/");
+}
+
 function adaptDatasetItem(item, index) {
   const rawId = item.id ?? item.dataId ?? item._id ?? index + 1;
   const id = Number(rawId);
+  const thumbnail = item.thumbnail || item.cover || item.image || "";
+  const thumbnailIsImage = isImageThumbnail(thumbnail);
 
   return {
     ...item,
     id: Number.isNaN(id) ? index + 1 : id,
     name: item.name || item.title || item.datasetName || "未命名数据",
     desc: item.desc || item.description || item.intro || "",
+    summary: buildShortText(item.desc || item.description || item.intro || "", "点击下方内容说明查看完整介绍。"),
     category: item.category || item.cat || "其他",
     tags: normalizeTags(item.tags),
     docUrl: item.docUrl || item.link || item.url || "",
-    downloadUrl: item.downloadUrl || item.download || item.fileUrl || ""
+    downloadUrl: item.downloadUrl || item.download || item.fileUrl || "",
+    thumbnail,
+    thumbnailIsImage,
+    thumbnailGradient: thumbnailIsImage ? DEFAULT_THUMBNAIL : (thumbnail || DEFAULT_THUMBNAIL)
   };
 }
 
@@ -114,6 +135,10 @@ Page({
         });
       }
     });
+  },
+
+  goMyPage() {
+    wx.navigateTo({ url: "/pages/my/index" });
   },
 
   refreshFavoriteStatus() {
@@ -208,15 +233,17 @@ Page({
         }
 
         const list = adaptDatasetList(normalizeDatasetsResult(result));
-        if (list && list.length) {
-          app.globalData.datasets = list;
-          app.globalData.datasetsUpdatedAt = Date.now();
-          this.setItem(list);
-          return;
-        }
+        resolveItemsFileFields(list, ["thumbnail"]).then((resolvedList) => {
+          if (resolvedList && resolvedList.length) {
+            app.globalData.datasets = resolvedList;
+            app.globalData.datasetsUpdatedAt = Date.now();
+            this.setItem(resolvedList);
+            return;
+          }
 
-        console.warn("contentjson datasets empty or invalid", result);
-        this.setItem(adaptDatasetList(localDatasets));
+          console.warn("contentjson datasets empty or invalid", result);
+          this.setItem(adaptDatasetList(localDatasets));
+        });
       },
       fail: (err) => {
         console.error("contentjson datasets failed", err);

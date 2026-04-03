@@ -1,7 +1,7 @@
 <view class="page" wx:if="{{isAdmin}}">
   <view class="hero">
     <view class="hero-title">数据管理后台</view>
-    <view class="hero-desc">现在支持 datasets、news、tutorials 三类内容管理，并可从旧 JSON 一键导入数据库。</view>
+    <view class="hero-desc">现在支持 datasets、news、tutorials 三类内容管理，并新增用户反馈查看与回复入口。</view>
   </view>
 
   <view class="panel" bindtap="goDatasets" hover-class="panel-hover">
@@ -19,6 +19,12 @@
   <view class="panel" bindtap="goTutorials" hover-class="panel-hover">
     <view class="panel-title">tutorials 教程管理</view>
     <view class="panel-desc">维护教程中心内容，cover 默认可留空。</view>
+    <view class="panel-arrow">></view>
+  </view>
+
+  <view class="panel" bindtap="goFeedbacks" hover-class="panel-hover">
+    <view class="panel-title">feedback 用户反馈</view>
+    <view class="panel-desc">查看用户提交的资源需求，并直接给出回复。</view>
     <view class="panel-arrow">></view>
   </view>
 

@@ -3,6 +3,7 @@ const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const $ = db.command.aggregate;
 const USERS_COLLECTION = "users";
 const FAVORITES_COLLECTION = "favorites";
 const FEEDBACK_COLLECTION = "feedback";
@@ -32,12 +33,73 @@ async function safeCount(collectionName, where) {
   }
 }
 
+async function safeAggregateByOpenid(collectionName, where) {
+  try {
+    const res = await db.collection(collectionName)
+      .aggregate()
+      .match(where)
+      .group({
+        _id: "$openid",
+        count: $.sum(1)
+      })
+      .end();
+    return res.list || [];
+  } catch (err) {
+    if (isMissingCollectionError(err)) return [];
+    throw err;
+  }
+}
+
+function normalizePercentile(value) {
+  if (!Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(100, Math.round(value)));
+}
+
+function buildInsight(currentCount, aggregatedList, type) {
+  const list = Array.isArray(aggregatedList) ? aggregatedList : [];
+  const sampleSize = list.length;
+
+  if (!sampleSize) {
+    return {
+      count: currentCount,
+      percentile: 0,
+      progress: currentCount > 0 ? 16 : 0,
+      sampleSize: 0,
+      note: type === "favorite"
+        ? "还没有形成收藏排行，先去挑选需要的数据资源"
+        : "还没有形成反馈排行，提交需求后这里会显示互动进度"
+    };
+  }
+
+  const passedCount = list.filter((item) => Number(item.count || 0) <= currentCount).length;
+  const percentile = normalizePercentile((passedCount / sampleSize) * 100);
+
+  return {
+    count: currentCount,
+    percentile,
+    progress: currentCount > 0 ? Math.max(18, percentile) : Math.min(percentile, 12),
+    sampleSize,
+    note: type === "favorite"
+      ? `当前收藏数超过 ${percentile}% 的活跃收藏用户`
+      : `当前反馈活跃度超过 ${percentile}% 的活跃反馈用户`
+  };
+}
+
 async function buildSummary(openid) {
-  const [profile, datasetFavorites, tutorialFavorites, feedbackCount] = await Promise.all([
+  const [
+    profile,
+    datasetFavorites,
+    tutorialFavorites,
+    feedbackCount,
+    favoriteRanks,
+    feedbackRanks
+  ] = await Promise.all([
     safeGetOne(USERS_COLLECTION, { openid }),
     safeCount(FAVORITES_COLLECTION, { openid, targetType: "dataset" }),
     safeCount(FAVORITES_COLLECTION, { openid, targetType: "tutorial" }),
-    safeCount(FEEDBACK_COLLECTION, { openid })
+    safeCount(FEEDBACK_COLLECTION, { openid }),
+    safeAggregateByOpenid(FAVORITES_COLLECTION, { targetType: "dataset" }),
+    safeAggregateByOpenid(FEEDBACK_COLLECTION, {})
   ]);
 
   return {
@@ -53,6 +115,10 @@ async function buildSummary(openid) {
       datasetFavorites,
       tutorialFavorites,
       feedbackCount
+    },
+    insights: {
+      favorite: buildInsight(datasetFavorites, favoriteRanks, "favorite"),
+      feedback: buildInsight(feedbackCount, feedbackRanks, "feedback")
     }
   };
 }

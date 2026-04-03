@@ -14,18 +14,28 @@ function joinTags(tags) {
   return Array.isArray(tags) ? tags.join("，") : "";
 }
 
+function isImageUrl(value) {
+  return /^cloud:\/\//.test(value || "")
+    || /^https?:\/\//.test(value || "")
+    || /^wxfile:\/\//.test(value || "")
+    || /^data:image\//.test(value || "");
+}
+
 Page({
   data: {
     checking: true,
     saving: false,
+    uploadingImage: false,
     categories: CATEGORIES,
     categoryIndex: 0,
+    thumbnailPreview: "",
     form: {
       _id: "",
       id: "",
       name: "",
       category: CATEGORIES[0],
       tagsText: "",
+      thumbnail: "",
       desc: "",
       docUrl: "",
       downloadUrl: "",
@@ -71,15 +81,18 @@ Page({
           return;
         }
         const categoryIndex = Math.max(0, CATEGORIES.indexOf(item.category));
+        const thumbnail = item.thumbnail || "";
         this.setData({
           checking: false,
           categoryIndex,
+          thumbnailPreview: isImageUrl(thumbnail) ? thumbnail : "",
           form: {
             _id: item._id || "",
             id: item.id || "",
             name: item.name || "",
             category: item.category || CATEGORIES[0],
             tagsText: joinTags(item.tags),
+            thumbnail,
             desc: item.desc || "",
             docUrl: item.docUrl || "",
             downloadUrl: item.downloadUrl || "",
@@ -115,6 +128,59 @@ Page({
     });
   },
 
+  onChooseImage() {
+    if (this.data.uploadingImage) return;
+
+    wx.chooseImage({
+      count: 1,
+      sizeType: ["compressed"],
+      sourceType: ["album"],
+      success: (res) => {
+        const tempFilePath = res.tempFilePaths && res.tempFilePaths[0];
+        if (!tempFilePath) return;
+        this.uploadImage(tempFilePath);
+      },
+      fail: (err) => {
+        if (err && /cancel/i.test(err.errMsg || "")) return;
+        console.error("choose image failed", err);
+        wx.showToast({ title: "选择图片失败", icon: "none" });
+      }
+    });
+  },
+
+  uploadImage(tempFilePath) {
+    const extMatch = /\.[^.]+$/.exec(tempFilePath || "");
+    const ext = extMatch ? extMatch[0].toLowerCase() : ".jpg";
+    const cloudPath = `datasets/covers/${Date.now()}-${Math.floor(Math.random() * 1000000)}${ext}`;
+
+    this.setData({ uploadingImage: true });
+    wx.cloud.uploadFile({
+      cloudPath,
+      filePath: tempFilePath,
+      success: (res) => {
+        const fileID = res.fileID || "";
+        this.setData({
+          uploadingImage: false,
+          thumbnailPreview: fileID,
+          "form.thumbnail": fileID
+        });
+        wx.showToast({ title: "图片已上传", icon: "none" });
+      },
+      fail: (err) => {
+        console.error("upload dataset image failed", err);
+        this.setData({ uploadingImage: false });
+        wx.showToast({ title: "上传图片失败", icon: "none" });
+      }
+    });
+  },
+
+  onClearImage() {
+    this.setData({
+      thumbnailPreview: "",
+      "form.thumbnail": ""
+    });
+  },
+
   onSubmit() {
     if (this.data.saving) return;
     const form = this.data.form;
@@ -134,6 +200,7 @@ Page({
       name: form.name,
       category: form.category,
       tags: form.tagsText,
+      thumbnail: form.thumbnail,
       desc: form.desc,
       docUrl: form.docUrl,
       downloadUrl: form.downloadUrl,

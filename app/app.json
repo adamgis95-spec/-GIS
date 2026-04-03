@@ -5,7 +5,9 @@
     "pages/data-list/index",
     "pages/data-detail/index",
     "pages/my/index",
+    "pages/my-favorites/index",
     "pages/admin/index",
+    "pages/admin-feedbacks/index",
     "pages/admin-datasets/index",
     "pages/admin-dataset-edit/index",
     "pages/admin-news/index",
@@ -23,9 +25,9 @@
   ],
   "window": {
     "navigationBarTitleText": "梧桐GIS",
-    "navigationBarBackgroundColor": "#0b1d39",
-    "navigationBarTextStyle": "white",
-    "backgroundTextStyle": "light"
+    "navigationBarBackgroundColor": "#f8f9fa",
+    "navigationBarTextStyle": "black",
+    "backgroundTextStyle": "dark"
   },
   "lazyCodeLoading": "requiredComponents"
 }

@@ -1,0 +1,172 @@
+page {
+  background: #f4f6f9;
+}
+
+.page {
+  padding: 28rpx;
+}
+
+.hero {
+  padding: 36rpx 32rpx;
+  border-radius: 28rpx;
+  background: linear-gradient(135deg, #112a46 0%, #1d4367 100%);
+  color: #fff;
+  box-shadow: 0 14rpx 34rpx rgba(17, 42, 70, 0.14);
+}
+
+.hero-title {
+  font-size: 38rpx;
+  font-weight: 700;
+}
+
+.hero-desc {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.toolbar {
+  margin-top: 22rpx;
+  display: flex;
+  gap: 12rpx;
+}
+
+.toolbar-chip {
+  padding: 12rpx 20rpx;
+  border-radius: 999rpx;
+  background: #e7edf5;
+  color: #1d4367;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.toolbar-chip--active {
+  background: #112a46;
+  color: #fff;
+}
+
+.loading {
+  padding: 80rpx 0;
+  text-align: center;
+}
+
+.loading-text,
+.empty,
+.empty-text {
+  font-size: 26rpx;
+  color: #8c99a6;
+}
+
+.feedback-list {
+  margin-top: 24rpx;
+}
+
+.feedback-card {
+  margin-bottom: 22rpx;
+  padding: 30rpx;
+  border-radius: 24rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(12, 31, 80, 0.05);
+}
+
+.feedback-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.feedback-card__title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1a2530;
+}
+
+.feedback-card__user {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #8c99a6;
+}
+
+.feedback-card__status {
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.feedback-card__status--pending {
+  color: #b07a00;
+}
+
+.feedback-card__status--replied {
+  color: #2f8b55;
+}
+
+.feedback-card__content {
+  margin-top: 18rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #2a3340;
+}
+
+.feedback-card__date {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  color: #9aa6b2;
+}
+
+.reply-panel {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border-radius: 20rpx;
+  background: #f6f9fc;
+}
+
+.reply-panel__title {
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #1d4367;
+}
+
+.reply-panel__text {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #556476;
+}
+
+.reply-editor {
+  margin-top: 18rpx;
+}
+
+.reply-input {
+  width: 100%;
+  min-height: 160rpx;
+  padding: 22rpx 24rpx;
+  border-radius: 20rpx;
+  background: #f8fafc;
+  border: 2rpx solid #e6edf4;
+  box-sizing: border-box;
+  font-size: 24rpx;
+  color: #1a2530;
+}
+
+.reply-placeholder {
+  color: #a0abb8;
+}
+
+.reply-btn {
+  margin-top: 18rpx;
+  width: 100%;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 42rpx;
+  background: #112a46;
+  color: #fff;
+  font-size: 26rpx;
+  font-weight: 600;
+}
+
+.reply-btn::after {
+  border: none;
+}

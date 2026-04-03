@@ -23,6 +23,24 @@
     </view>
 
     <view class="field">
+      <view class="label">封面图片</view>
+      <view class="image-panel">
+        <view class="image-preview" wx:if="{{thumbnailPreview}}">
+          <image class="image-preview__img" src="{{thumbnailPreview}}" mode="aspectFill"></image>
+          <view class="image-preview__actions">
+            <view class="image-action" bindtap="onChooseImage">{{uploadingImage ? '上传中...' : '更换图片'}}</view>
+            <view class="image-action image-action--ghost" bindtap="onClearImage">移除</view>
+          </view>
+        </view>
+        <view class="image-empty" wx:else bindtap="onChooseImage">
+          <view class="image-empty__icon">图</view>
+          <view class="image-empty__title">{{uploadingImage ? '正在上传图片...' : '从手机相册选择封面'}}</view>
+          <view class="image-empty__desc">上传后，数据列表、首页卡片和详情页都会优先展示这张图片。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
       <view class="label">详情链接</view>
       <input class="input" value="{{form.docUrl}}" data-field="docUrl" bindinput="onFieldInput" placeholder="公众号文章或详情地址" />
     </view>
@@ -43,7 +61,7 @@
       </view>
     </view>
 
-    <view class="tip">thumbnail 统一走默认值，这一版后台不单独编辑。</view>
+    <view class="tip">如果不上传封面，前台会继续使用默认色块样式。</view>
   </view>
 
   <view class="submit" bindtap="onSubmit">{{saving ? '保存中...' : '保存数据'}}</view>

@@ -1,42 +1,83 @@
 <view class="page">
-  <view class="panel shell">
-    <view class="header-section">
-      <view class="title">告诉我你还想要什么</view>
-      <view class="subtitle">无论是特定的地理数据、GIS 教程还是软件资源，你的建议将帮助我更好地建设营地。</view>
-    </view>
-
-    <view class="field">
-      <view class="label">反馈类型</view>
-      <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange">
-        <view class="picker-wrap" hover-class="input-hover">
-          <text class="picker-value">{{typeOptions[typeIndex].label}}</text>
-          <view class="arrow-down"></view>
+  <view class="topbar">
+    <view class="topbar__inner">
+      <view class="topbar__left">
+        <view class="topbar__menu" bindtap="goBack">
+          <view></view>
+          <view></view>
+          <view></view>
         </view>
-      </picker>
+        <view class="topbar__brand">资源反馈</view>
+      </view>
+      <view class="topbar__avatar" bindtap="goMyPage">
+        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
+      </view>
+    </view>
+  </view>
+
+  <view class="shell feedback-layout">
+    <view class="feedback-panel editorial-card">
+      <view class="section-kicker">Feedback Form</view>
+      <view class="section-title">提交需求</view>
+      <view class="section-desc">告诉我你需要的数据、教程或软件资源。提交后，这一页下方会直接显示你的反馈记录和管理员回复。</view>
+
+      <view class="field">
+        <view class="field-label">反馈类型</view>
+        <picker mode="selector" range="{{typeOptions}}" range-key="label" value="{{typeIndex}}" bindchange="onTypeChange">
+          <view class="picker-wrap">
+            <text>{{typeOptions[typeIndex].label}}</text>
+            <view class="picker-arrow">∨</view>
+          </view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <view class="field-label">需求内容</view>
+        <textarea
+          class="textarea"
+          placeholder-class="textarea-placeholder"
+          placeholder="例如：希望增加江西省 DEM 数据，或补充 GEE 批量处理教程。"
+          value="{{content}}"
+          bindinput="onContentInput"
+          maxlength="500"
+        ></textarea>
+      </view>
+
+      <button class="submit-btn" bindtap="onSubmit" loading="{{submitting}}">提交反馈</button>
     </view>
 
-    <view class="field">
-      <view class="label">需求内容</view>
-      <textarea
-        class="textarea"
-        placeholder-class="placeholder-style"
-        placeholder="例如：希望增加江西省 DEM 数据，或增加 GEE 批量处理教程。"
-        value="{{content}}"
-        bindinput="onContentInput"
-        maxlength="500"
-      ></textarea>
+    <view class="records-head">
+      <view class="section-title-small">我的反馈记录</view>
+      <view class="records-refresh" bindtap="refreshList">刷新</view>
     </view>
 
-    <view class="btn-area">
-      <button
-        class="submit-btn"
-        bindtap="onSubmit"
-        loading="{{submitting}}"
-        hover-class="btn-hover"
-      >
-        提交反馈
-      </button>
-      <view class="footer-tip">收到反馈后，我会尽快评估并在更新日志中说明</view>
+    <view class="records-loading" wx:if="{{loadingList}}">
+      <view class="spinner"></view>
+      <view class="loading-text">正在加载反馈记录...</view>
+    </view>
+
+    <view class="records-list" wx:else>
+      <block wx:for="{{feedbackList}}" wx:key="_id">
+        <view class="record-card editorial-card">
+          <view class="record-head">
+            <view class="editorial-chip">{{item.typeLabel}}</view>
+            <view class="record-status {{item.statusClass}}">{{item.statusLabel}}</view>
+          </view>
+          <view class="record-content">{{item.content}}</view>
+          <view class="record-date">{{item.displayDate}}</view>
+
+          <view class="reply-box {{item.adminReply ? 'reply-box--filled' : ''}}">
+            <view class="reply-box__title">管理员回复</view>
+            <view class="reply-box__text">{{item.adminReply || '暂未回复，你提交后可以回到这里查看处理结果。'}}</view>
+            <view class="reply-box__meta" wx:if="{{item.replyDate}}">{{item.replyDate}}</view>
+          </view>
+        </view>
+      </block>
+
+      <view class="empty-state editorial-card" wx:if="{{feedbackList.length === 0}}">
+        <view class="empty-state__title">还没有反馈记录</view>
+        <view class="empty-state__desc">先提交一条需求，后续管理员回复也会显示在这里。</view>
+      </view>
     </view>
   </view>
 </view>

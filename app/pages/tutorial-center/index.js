@@ -1,3 +1,5 @@
+const { resolveItemsFileFields } = require("../../utils/cloud-file");
+
 function normalizeTutorialsResult(result) {
   const payload = result && result.data;
   if (Array.isArray(payload)) return payload;
@@ -29,7 +31,11 @@ Page({
     };
   },
 
-  onLoad() {
+  onLoad(options = {}) {
+    const cat = options.cat ? decodeURIComponent(options.cat) : "";
+    if (cat) {
+      this.setData({ activeCat: cat });
+    }
     this.fetchArticles();
   },
 
@@ -49,11 +55,13 @@ Page({
         data: { type: "tutorials" },
         success: (res) => {
           const list = normalizeTutorialsResult(res.result);
-          this.setData({
-            articles: list,
-            loading: false
+          resolveItemsFileFields(list, ["cover"]).then((resolvedList) => {
+            this.setData({
+              articles: resolvedList,
+              loading: false
+            });
+            this.filterList();
           });
-          this.filterList();
         },
         fail: (err) => {
           console.error("load tutorials failed", err);
@@ -94,6 +102,10 @@ Page({
     this.setData({ query: e.detail.value || "" }, () => this.filterList());
   },
 
+  openMyPage() {
+    wx.navigateTo({ url: "/pages/my/index" });
+  },
+
   openArticle(e) {
     const url = e.currentTarget.dataset.url;
     if (!url) return;
@@ -118,5 +130,11 @@ Page({
         });
       }
     });
+  },
+
+  switchMainTab(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url || `/${this.route}` === url) return;
+    wx.reLaunch({ url });
   }
 });

@@ -2,12 +2,21 @@ const { fetchAdminProfile, getAdminContent, saveAdminContent } = require("../../
 
 const CATEGORIES = ["ArcGIS/QGIS", "GEE", "Python", "R", "理论科普", "其他"];
 
+function isImageUrl(value) {
+  return /^cloud:\/\//.test(value || "")
+    || /^https?:\/\//.test(value || "")
+    || /^wxfile:\/\//.test(value || "")
+    || /^data:image\//.test(value || "");
+}
+
 Page({
   data: {
     checking: true,
     saving: false,
+    uploadingImage: false,
     categories: CATEGORIES,
     categoryIndex: 0,
+    coverPreview: "",
     form: {
       _id: "",
       id: "",
@@ -41,6 +50,7 @@ Page({
         this.setData({
           checking: false,
           categoryIndex,
+          coverPreview: isImageUrl(item.cover) ? item.cover : "",
           form: {
             _id: item._id || "",
             id: item.id || "",
@@ -76,6 +86,59 @@ Page({
 
   onStatusChange(e) {
     this.setData({ "form.status": e.detail.value ? "published" : "draft" });
+  },
+
+  onChooseImage() {
+    if (this.data.uploadingImage) return;
+
+    wx.chooseImage({
+      count: 1,
+      sizeType: ["compressed"],
+      sourceType: ["album"],
+      success: (res) => {
+        const tempFilePath = res.tempFilePaths && res.tempFilePaths[0];
+        if (!tempFilePath) return;
+        this.uploadImage(tempFilePath);
+      },
+      fail: (err) => {
+        if (err && /cancel/i.test(err.errMsg || "")) return;
+        console.error("choose tutorial image failed", err);
+        wx.showToast({ title: "选择图片失败", icon: "none" });
+      }
+    });
+  },
+
+  uploadImage(tempFilePath) {
+    const extMatch = /\.[^.]+$/.exec(tempFilePath || "");
+    const ext = extMatch ? extMatch[0].toLowerCase() : ".jpg";
+    const cloudPath = `tutorials/covers/${Date.now()}-${Math.floor(Math.random() * 1000000)}${ext}`;
+
+    this.setData({ uploadingImage: true });
+    wx.cloud.uploadFile({
+      cloudPath,
+      filePath: tempFilePath,
+      success: (res) => {
+        const fileID = res.fileID || "";
+        this.setData({
+          uploadingImage: false,
+          coverPreview: fileID,
+          "form.cover": fileID
+        });
+        wx.showToast({ title: "图片已上传", icon: "none" });
+      },
+      fail: (err) => {
+        console.error("upload tutorial image failed", err);
+        this.setData({ uploadingImage: false });
+        wx.showToast({ title: "上传图片失败", icon: "none" });
+      }
+    });
+  },
+
+  onClearImage() {
+    this.setData({
+      coverPreview: "",
+      "form.cover": ""
+    });
   },
 
   onSubmit() {

@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="topbar">
+    <view class="topbar__inner">
+      <view class="topbar__left">
+        <view class="topbar__menu" bindtap="goBack">
+          <view></view>
+          <view></view>
+          <view></view>
+        </view>
+        <view class="topbar__brand">我的收藏</view>
+      </view>
+      <view class="topbar__avatar" bindtap="goMyPage">
+        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
+      </view>
+    </view>
+  </view>
+
+  <view class="shell page-head">
+    <view class="section-kicker">Favorite Archive</view>
+    <view class="section-title">收藏资源</view>
+    <view class="section-desc">这里集中查看你收藏过的数据资源，并可直接跳转详情或移除收藏。</view>
+  </view>
+
+  <view class="shell loading-wrap" wx:if="{{loading}}">
+    <view class="spinner"></view>
+    <view class="loading-text">正在加载收藏...</view>
+  </view>
+
+  <view class="shell favorites-list" wx:else>
+    <block wx:for="{{list}}" wx:key="_id">
+      <view class="favorite-card editorial-card" bindtap="openDataset" data-id="{{item.targetId}}">
+        <view class="favorite-card__head">
+          <view class="favorite-card__title">{{item.payload.title || '未命名数据'}}</view>
+          <view class="favorite-card__remove" catchtap="removeFavorite" data-item="{{item}}">移除</view>
+        </view>
+        <view class="favorite-card__desc">{{item.payload.desc || item.payload.category || '空间数据资源'}}</view>
+        <view class="favorite-card__meta">{{item.displayDate}}</view>
+      </view>
+    </block>
+
+    <view class="empty-state editorial-card" wx:if="{{!loading && list.length === 0}}">
+      <view class="empty-state__title">还没有收藏数据</view>
+      <view class="empty-state__desc">去数据页看看需要的资源，再回来这里管理。</view>
+      <view class="empty-state__button" bindtap="goDataList">前往数据页</view>
+    </view>
+  </view>
+</view>

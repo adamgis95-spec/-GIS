@@ -1,105 +1,129 @@
-<view class="page">
-  <view class="intro shell shadow-soft">
-    <view class="intro-copy">
-      <view class="intro-brand">梧桐GIS</view>
-      <view class="intro-text">梧桐GIS营地，点击右侧进入“我的”。</view>
-    </view>
-    <view class="intro-my-wrap" bindtap="openMyPage">
-      <view class="intro-avatar default-avatar">
-        <view class="intro-avatar-head"></view>
-        <view class="intro-avatar-body"></view>
+<view class="page with-bottom-nav">
+  <view class="topbar">
+    <view class="topbar__inner">
+      <view class="topbar__left">
+        <view class="topbar__menu">
+          <view></view>
+          <view></view>
+          <view></view>
+        </view>
+        <view class="topbar__brand">Wutong GIS</view>
       </view>
-      <view class="intro-my">{{profileName}}</view>
-    </view>
-  </view>
-
-  <view class="grid-section shell">
-    <view class="section-header">
-      <text class="section-title">核心服务</text>
-    </view>
-    <view class="grid-wrapper">
-      <view class="grid-card" hover-class="pressed" data-url="/pages/data-hub/index" bindtap="goPage">
-        <view class="card-icon-bg bg-blue">
-          <image src="/assets/icons/data.png" mode="aspectFill"></image>
-        </view>
-        <view class="card-info">
-          <view class="grid-title">资源中心</view>
-          <view class="grid-subtitle">基础数据 / 遥感 / 专题</view>
-        </view>
-      </view>
-
-      <view class="grid-card" hover-class="pressed" data-url="/pages/tutorial-center/index" bindtap="goPage">
-        <view class="card-icon-bg bg-green">
-          <image src="/assets/icons/tutorial.png" mode="aspectFill"></image>
-        </view>
-        <view class="card-info">
-          <view class="grid-title">教程中心</view>
-          <view class="grid-subtitle">GIS / Python / GEE 内容</view>
-        </view>
-      </view>
-
-      <view class="grid-card" hover-class="pressed" data-url="/packages/services/index" bindtap="goPage">
-        <view class="card-icon-bg bg-purple">
-          <image src="/assets/icons/service.png" mode="aspectFill"></image>
-        </view>
-        <view class="card-info">
-          <view class="grid-title">技术服务</view>
-          <view class="grid-subtitle">定制分析与可视化支持</view>
-        </view>
-      </view>
-
-      <view class="grid-card" hover-class="pressed" data-url="/pages/feedback/index" bindtap="goPage">
-        <view class="card-icon-bg bg-orange">
-          <image src="/assets/icons/about.png" mode="aspectFill"></image>
-        </view>
-        <view class="card-info">
-          <view class="grid-title">反馈建议</view>
-          <view class="grid-subtitle">提交想要的数据与资源需求</view>
-        </view>
+      <view class="topbar__avatar" bindtap="openMyPage">
+        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
       </view>
     </view>
   </view>
 
-  <view class="news-section shell">
-    <view class="section-header">
-      <text class="section-title">精选动态</text>
+  <view class="shell search-shell">
+    <view class="search-prompt" bindtap="openSearchPanel">
+      <view class="search-prompt__icon">搜</view>
+      <view class="search-prompt__text">搜索数据资源、教程内容与技术服务</view>
+      <view class="search-prompt__mic">选</view>
+    </view>
+  </view>
+
+  <view class="shell section-block-home">
+    <view class="section-row">
+      <view class="section-title-small">最新数据资源</view>
+      <view class="section-link" data-url="/pages/data-list/index" bindtap="goPage">查看全部</view>
     </view>
 
-    <view class="news-list shadow-soft">
-      <block wx:for="{{newsList}}" wx:key="id">
-        <view class="news-item" hover-class="item-hover" bindtap="openArticle" data-link="{{item.link}}" data-item="{{item}}">
-          <view class="news-content">
-            <view class="news-top">
-              <text class="news-tag {{item.typeClass}}">{{item.typeText}}</text>
-              <text class="news-title">{{item.title}}</text>
+    <scroll-view
+      class="resource-scroll"
+      scroll-x="true"
+      show-scrollbar="false"
+      enhanced="true"
+      wx:if="{{resourceHighlights.length}}"
+    >
+      <view class="resource-row">
+        <block wx:for="{{resourceHighlights}}" wx:key="id">
+          <view class="resource-card" data-id="{{item.id}}" bindtap="openDatasetCard">
+            <view
+              class="resource-card__cover resource-card__cover--{{item.tone}}"
+              style="background: {{item.thumbnailGradient || ''}};"
+            >
+              <image
+                wx:if="{{item.thumbnailIsImage}}"
+                class="resource-card__cover-image"
+                src="{{item.thumbnail}}"
+                mode="aspectFill"
+              ></image>
+              <view class="resource-card__cover-badge">{{item.badge}}</view>
             </view>
-            <view class="news-meta">
-              <text>{{item.date || '最近更新'}}</text>
-              <text class="news-dot">/</text>
-              <text>{{item.views || 0}} 阅读</text>
+            <view class="resource-card__body">
+              <view class="resource-card__title">{{item.title}}</view>
+              <view class="resource-card__desc">{{item.desc}}</view>
             </view>
           </view>
+        </block>
+      </view>
+    </scroll-view>
 
-          <view class="news-arrow">
-            <text class="arrow-icon">></text>
-          </view>
+    <view class="news-empty editorial-card" wx:else>暂无最新数据资源</view>
+  </view>
+
+  <view class="shell section-block-home">
+    <view class="section-title-small">平台动态资讯</view>
+    <view class="news-bento" wx:if="{{leadNews}}">
+      <view class="news-bento__lead" bindtap="openArticle" data-item="{{leadNews}}">
+        <view>
+          <view class="news-pill">{{leadNews.isPinned ? '置顶' : leadNews.typeText}}</view>
+          <view class="news-bento__lead-title">{{leadNews.title}}</view>
+          <view class="news-bento__lead-desc">{{leadNews.preview}}</view>
         </view>
-        <view class="divider" wx:if="{{index < newsList.length - 1}}"></view>
+        <view class="news-bento__lead-meta">{{leadNews.date || '最近更新'}} · {{leadNews.typeText}}</view>
+      </view>
+      <block wx:for="{{sideNews}}" wx:key="id">
+        <view class="news-bento__side news-bento__side--{{index === 1 ? 'blue' : 'plain'}}" bindtap="openArticle" data-item="{{item}}">
+          <view class="news-bento__side-title">{{item.title}}</view>
+          <view class="news-bento__side-desc">{{item.preview}}</view>
+          <view class="news-bento__side-meta">{{item.date || '近期发布'}}</view>
+        </view>
       </block>
-      <view class="empty-tip" wx:if="{{newsList.length === 0}}">暂无动态，稍后再来。</view>
+    </view>
+    <view class="news-empty editorial-card" wx:else>暂无动态内容</view>
+  </view>
+
+  <view class="shell section-block-home">
+    <view class="section-row">
+      <view class="section-title-small">精品教程推荐</view>
+      <view class="section-link" data-url="/pages/tutorial-center/index" bindtap="goPage">全部教程</view>
+    </view>
+    <view class="tutorial-highlight-list">
+      <block wx:for="{{tutorialHighlights}}" wx:key="title">
+        <view class="tutorial-highlight" data-url="{{item.url}}" bindtap="goPage">
+          <view class="tutorial-highlight__thumb tutorial-highlight__thumb--{{item.tone}}"></view>
+          <view class="tutorial-highlight__body">
+            <view class="tutorial-highlight__tag">{{item.tag}}</view>
+            <view class="tutorial-highlight__title">{{item.title}}</view>
+            <view class="tutorial-highlight__meta">{{item.meta}}</view>
+          </view>
+        </view>
+      </block>
     </view>
   </view>
 
-  <view class="contact-section shell" data-url="/pages/contact-page/index" bindtap="goPage">
-    <view class="contact-bar shadow-soft hover-bright">
-      <view class="contact-left">
-        <view class="contact-icon">联</view>
-        <view class="contact-text">
-          <view class="contact-title">联系我 / 获取合作</view>
-          <view class="contact-sub">如果需要定制服务或资源支持，可以直接联系。</view>
-        </view>
-      </view>
-      <view class="contact-arrow">></view>
+  <view class="bottom-nav">
+    <view class="bottom-nav__item bottom-nav__item--active" data-url="/pages/home-page/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">首页</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/data-list/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">数据</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">教程</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/packages/services/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">服务</text>
+    </view>
+    <view class="bottom-nav__item" data-url="/pages/my/index" bindtap="switchMainTab">
+      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
+      <text class="bottom-nav__label">我的</text>
     </view>
   </view>
 </view>

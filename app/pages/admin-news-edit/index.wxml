@@ -1,13 +1,51 @@
 <view class="page" wx:if="{{!checking}}">
   <view class="panel">
-    <view class="field"><view class="label">标题</view><input class="input" value="{{form.title}}" data-field="title" bindinput="onFieldInput" placeholder="请输入动态标题" /></view>
-    <view class="field"><view class="label">type</view><picker range="{{typeOptions}}" value="{{typeIndex}}" bindchange="onTypeChange"><view class="picker">{{form.type}}</view></picker></view>
-    <view class="field"><view class="label">typeClass</view><picker range="{{typeClassOptions}}" value="{{typeClassIndex}}" bindchange="onTypeClassChange"><view class="picker">{{form.typeClass}}</view></picker></view>
-    <view class="field"><view class="label">文章链接</view><input class="input" value="{{form.link}}" data-field="link" bindinput="onFieldInput" placeholder="type=article 时填写" /></view>
-    <view class="field"><view class="label">dataId</view><input class="input" type="number" value="{{form.dataId}}" data-field="dataId" bindinput="onFieldInput" placeholder="type=data 时填写" /></view>
-    <view class="field"><view class="label">日期</view><input class="input" value="{{form.date}}" data-field="date" bindinput="onFieldInput" placeholder="例如 2026-01-15" /></view>
-    <view class="field"><view class="label">阅读量</view><input class="input" value="{{form.views}}" data-field="views" bindinput="onFieldInput" placeholder="例如 128" /></view>
-    <view class="field"><view class="label">发布状态</view><switch checked="{{form.status === 'published'}}" bindchange="onStatusChange" color="#112A46" /></view>
+    <view class="field">
+      <view class="label">标题</view>
+      <input class="input" value="{{form.title}}" data-field="title" bindinput="onFieldInput" placeholder="请输入动态标题" />
+    </view>
+
+    <view class="field">
+      <view class="label">动态类型</view>
+      <picker range="{{modeLabels}}" value="{{modeIndex}}" bindchange="onModeChange">
+        <view class="picker">{{modeLabels[modeIndex]}}</view>
+      </picker>
+    </view>
+
+    <view class="field" wx:if="{{form.mode === 'text'}}">
+      <view class="label">文字内容</view>
+      <textarea class="textarea" value="{{form.content}}" data-field="content" bindinput="onFieldInput" placeholder="请输入动态正文，首页点击后会直接展示这段内容"></textarea>
+    </view>
+
+    <view class="field" wx:if="{{form.mode === 'article'}}">
+      <view class="label">公众号文章链接</view>
+      <input class="input" value="{{form.link}}" data-field="link" bindinput="onFieldInput" placeholder="请输入公众号文章链接" />
+    </view>
+
+    <view class="field">
+      <view class="label">日期</view>
+      <input class="input" value="{{form.date}}" data-field="date" bindinput="onFieldInput" placeholder="例如 2026-01-15" />
+    </view>
+
+    <view class="field">
+      <view class="label">阅读量</view>
+      <input class="input" value="{{form.views}}" data-field="views" bindinput="onFieldInput" placeholder="例如 128" />
+    </view>
+
+    <view class="field switch-field">
+      <view class="switch-head">
+        <view class="label">设为置顶</view>
+        <switch checked="{{form.isPinned}}" bindchange="onPinnedChange" color="#112A46" />
+      </view>
+      <view class="tip">平台动态最多保留 3 条已发布内容，置顶同一时间只保留 1 条。</view>
+    </view>
+
+    <view class="field switch-field">
+      <view class="switch-head">
+        <view class="label">发布状态</view>
+        <switch checked="{{form.status === 'published'}}" bindchange="onStatusChange" color="#112A46" />
+      </view>
+    </view>
   </view>
   <view class="submit" bindtap="onSubmit">{{saving ? '保存中...' : '保存动态'}}</view>
 </view>

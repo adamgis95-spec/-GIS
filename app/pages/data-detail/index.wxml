@@ -1,73 +1,88 @@
-<view class="loading-box" wx:if="{{loading}}">
+<view class="loading-wrap" wx:if="{{loading}}">
   <view class="spinner"></view>
   <view class="loading-text">资源加载中...</view>
 </view>
 
-<view class="container" wx:elif="{{item}}">
-  <view class="detail-header">
-    <view class="header-content">
-      <view class="file-icon-box">
-        <image src="/assets/icons/data.png" mode="aspectFit" class="file-icon"></image>
-      </view>
-      <view class="header-text">
-        <view class="title-lg">{{item.name}}</view>
-        <view class="sub-info">{{item.category || '数据资源'}} · {{item.tags[0] || '通用数据'}}</view>
-        <view class="favorite-chip" bindtap="onToggleFavorite">
-          {{isFavorited ? '已收藏' : '加入收藏'}}
+<view class="page" wx:elif="{{item}}">
+  <view class="topbar">
+    <view class="topbar__inner">
+      <view class="topbar__left">
+        <view class="topbar__menu">
+          <view></view>
+          <view></view>
+          <view></view>
         </view>
+        <view class="topbar__brand">Wutong GIS</view>
+      </view>
+      <view class="topbar__avatar" bindtap="goMyPage">
+        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
       </view>
     </view>
   </view>
 
-  <view class="main-body">
-    <view class="section-box">
-      <view class="section-title">资源简介</view>
-      <view class="desc-text">{{item.desc}}</view>
+  <view class="shell detail-hero">
+    <view class="detail-hero__kicker">{{item.category || 'Data Resource'}}</view>
+    <view class="detail-hero__title">{{item.name}}</view>
+    <view class="detail-hero__desc">{{item.summary}}</view>
+    <view class="detail-hero__chips">
+      <view class="editorial-chip">{{item.tags[0] || '通用数据'}}</view>
+      <view class="editorial-chip blue" bindtap="onToggleFavorite">{{isFavorited ? '已收藏' : '加入收藏'}}</view>
     </view>
-
-    <view class="section-box">
-      <view class="section-title">关键词</view>
-      <view class="tag-row">
-        <block wx:for="{{item.tags}}" wx:key="*this">
-          <view class="tag-pill">{{item}}</view>
-        </block>
-      </view>
-    </view>
-
-    <view class="section-box info-grid">
-      <view class="info-item">
-        <text class="label">收藏状态</text>
-        <text class="value">{{isFavorited ? '已收藏' : '未收藏'}}</text>
-      </view>
-      <view class="info-item">
-        <text class="label">数据分类</text>
-        <text class="value">{{item.category || '其他'}}</text>
-      </view>
-      <view class="info-item">
-        <text class="label">获取方式</text>
-        <text class="value">{{item.downloadUrl ? '网盘 / 直链' : '见说明文档'}}</text>
-      </view>
-    </view>
-
-    <view style="height: 160rpx;"></view>
   </view>
 
-  <view class="bottom-bar">
-    <view class="btn-group">
-      <button class="btn-secondary" bindtap="onToggleFavorite" loading="{{favoriteLoading}}">
-        <text>{{isFavorited ? '取消收藏' : '收藏'}}</text>
-      </button>
-      <button class="btn-outline" bindtap="openDoc">
-        <text>查看说明</text>
-      </button>
-      <button class="btn-primary" bindtap="download">
-        <text>获取数据</text>
-      </button>
+  <view class="shell detail-summary">
+    <view class="detail-summary__head">
+      <view class="detail-summary__title">资源概览</view>
+      <view class="detail-summary__flag">{{item.downloadUrl ? '可获取' : '说明型资源'}}</view>
     </view>
+    <view class="detail-summary__grid">
+      <view class="detail-summary__item">
+        <view class="detail-summary__label">收藏状态</view>
+        <view class="detail-summary__value">{{isFavorited ? '已收藏' : '未收藏'}}</view>
+      </view>
+      <view class="detail-summary__item">
+        <view class="detail-summary__label">数据分类</view>
+        <view class="detail-summary__value">{{item.category || '其他'}}</view>
+      </view>
+      <view class="detail-summary__item">
+        <view class="detail-summary__label">获取方式</view>
+        <view class="detail-summary__value">{{item.downloadUrl ? '复制链接' : '查看说明'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="shell detail-card">
+    <view class="detail-card__title">关键词</view>
+    <view class="detail-card__tags">
+      <block wx:for="{{item.tags}}" wx:key="*this">
+        <view class="detail-card__tag">{{item}}</view>
+      </block>
+    </view>
+  </view>
+
+  <view class="shell detail-card">
+    <view class="detail-card__title">内容说明</view>
+    <view class="detail-card__text">{{item.desc}}</view>
+  </view>
+
+  <view class="shell detail-card detail-card--soft">
+    <view class="detail-card__title">使用方式</view>
+    <view class="detail-card__text">文档入口可查看说明，下载资源可直接获取数据。</view>
+  </view>
+
+  <view style="height: 190rpx;"></view>
+
+  <view class="detail-actions">
+    <button class="detail-actions__btn detail-actions__btn--light" bindtap="onToggleFavorite" loading="{{favoriteLoading}}">
+      {{isFavorited ? '取消收藏' : '收藏'}}
+    </button>
+    <button class="detail-actions__btn detail-actions__btn--ghost" bindtap="openDoc">查看说明</button>
+    <button class="detail-actions__btn detail-actions__btn--primary" bindtap="download">获取数据</button>
   </view>
 </view>
 
-<view class="container error-state" wx:else>
-  <image src="/assets/icons/empty.png" mode="widthFix" style="width:200rpx; opacity:0.5;"></image>
-  <view class="text-muted" style="margin-top:20rpx;">未找到该数据，请返回列表</view>
+<view class="error-wrap" wx:else>
+  <image src="/assets/icons/empty.png" mode="widthFix" class="error-wrap__img"></image>
+  <view class="error-wrap__title">没有找到这条数据</view>
+  <view class="error-wrap__desc">请返回列表重新选择。</view>
 </view>

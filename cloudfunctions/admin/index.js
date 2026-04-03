@@ -3,6 +3,7 @@ const cloud = require("wx-server-sdk");
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 
 const db = cloud.database();
+const _ = db.command;
 
 const ADMIN_OPENIDS = new Set([
   "owdyE6-lNHUL1937ysd5di2IXiJA",
@@ -26,6 +27,7 @@ const CONTENT_CONFIG = {
   news: {
     collection: "news",
     orderBy: [
+      ["isPinned", "desc"],
       ["date", "desc"],
       ["id", "desc"]
     ]
@@ -38,6 +40,8 @@ const CONTENT_CONFIG = {
     ]
   }
 };
+const FEEDBACK_COLLECTION = "feedback";
+const USERS_COLLECTION = "users";
 
 function isMissingCollectionError(err) {
   const message = err && err.message ? err.message : "";
@@ -72,18 +76,25 @@ function normalizeDatasetPayload(payload = {}) {
 
 function normalizeNewsPayload(payload = {}) {
   const id = Number(payload.id);
+  const mode = String(
+    payload.mode
+      || payload.newsMode
+      || (payload.type === "text" ? "text" : "")
+      || (payload.link ? "article" : "text")
+  ).trim() || "text";
+  const status = payload.status === "draft" ? "draft" : "published";
   return {
     id: Number.isNaN(id) ? null : id,
     title: String(payload.title || "").trim(),
-    type: String(payload.type || "article").trim() || "article",
+    mode: mode === "article" ? "article" : "text",
+    type: mode === "article" ? "article" : "text",
+    content: String(payload.content || payload.desc || "").trim(),
     link: String(payload.link || "").trim(),
-    dataId: payload.dataId === "" || payload.dataId === undefined || payload.dataId === null
-      ? null
-      : Number(payload.dataId),
     date: String(payload.date || "").trim(),
     views: String(payload.views || "").trim(),
-    typeClass: String(payload.typeClass || "tag-article").trim() || "tag-article",
-    status: payload.status === "draft" ? "draft" : "published"
+    typeClass: mode === "article" ? "tag-article" : "tag-text",
+    isPinned: status === "published" && Boolean(payload.isPinned),
+    status
   };
 }
 
@@ -116,7 +127,9 @@ function assertPayload(contentType, payload) {
   }
   if (contentType === "news") {
     if (!payload.title) throw new Error("title is required");
-    if (!payload.type) throw new Error("type is required");
+    if (!payload.mode) throw new Error("mode is required");
+    if (payload.mode === "text" && !payload.content) throw new Error("content is required");
+    if (payload.mode === "article" && !payload.link) throw new Error("link is required");
     return;
   }
   if (contentType === "tutorials") {
@@ -207,8 +220,8 @@ async function listContent(contentType, keyword = "") {
     }
     if (contentType === "news") {
       return String(item.title || "").toLowerCase().includes(q)
-        || String(item.type || "").toLowerCase().includes(q)
-        || String(item.typeClass || "").toLowerCase().includes(q)
+        || String(item.mode || item.type || "").toLowerCase().includes(q)
+        || String(item.content || item.desc || "").toLowerCase().includes(q)
         || String(item.link || "").toLowerCase().includes(q);
     }
     return String(item.title || "").toLowerCase().includes(q)
@@ -235,10 +248,49 @@ async function getNextNumericId(contentType) {
   }
 }
 
+async function ensureNewsPublishedLimit(docId, normalized) {
+  if (!normalized || normalized.status !== "published") return;
+
+  const publishedRes = await db.collection("news").where({ status: "published" }).count();
+  const publishedTotal = publishedRes.total || 0;
+
+  if (!docId) {
+    if (publishedTotal >= 3) {
+      throw new Error("平台动态资讯最多保留 3 条已发布内容");
+    }
+    return;
+  }
+
+  const existing = await getContent("news", docId);
+  const wasPublished = existing && existing.status === "published";
+  if (!wasPublished && publishedTotal >= 3) {
+    throw new Error("平台动态资讯最多保留 3 条已发布内容");
+  }
+}
+
+async function syncNewsPinnedState(docId, isPinned) {
+  if (!docId) return;
+
+  if (isPinned) {
+    await db.collection("news").where({
+      _id: _.neq(String(docId)),
+      isPinned: true
+    }).update({
+      data: {
+        isPinned: false,
+        updatedAt: db.serverDate()
+      }
+    });
+  }
+}
+
 async function saveContent(openid, contentType, payload = {}) {
   const config = getContentConfig(contentType);
   const normalized = normalizePayloadByType(contentType, payload);
   assertPayload(contentType, normalized);
+  if (contentType === "news") {
+    await ensureNewsPublishedLimit(payload._id, normalized);
+  }
 
   const now = db.serverDate();
   if (payload._id) {
@@ -249,6 +301,9 @@ async function saveContent(openid, contentType, payload = {}) {
         updatedBy: openid
       }
     });
+    if (contentType === "news") {
+      await syncNewsPinnedState(payload._id, normalized.isPinned);
+    }
     return getContent(contentType, payload._id);
   }
 
@@ -266,9 +321,17 @@ async function saveContent(openid, contentType, payload = {}) {
       id,
       sort: normalized.sort || id
     };
+  } else if (contentType === "news") {
+    data = {
+      ...data,
+      id: normalized.id || await getNextNumericId(contentType)
+    };
   }
 
   const addRes = await db.collection(config.collection).add({ data });
+  if (contentType === "news") {
+    await syncNewsPinnedState(addRes._id, normalized.isPinned);
+  }
   return getContent(contentType, addRes._id);
 }
 
@@ -308,6 +371,7 @@ async function importContentFromStorage(openid, contentType) {
         const fallbackId = index + 1;
         return {
           ...normalized,
+          isPinned: Boolean(normalized.isPinned),
           id: normalized.id || fallbackId
         };
       }
@@ -374,6 +438,74 @@ async function importAllContentFromStorage(openid) {
   };
 }
 
+async function safeListFeedback() {
+  try {
+    const res = await db.collection(FEEDBACK_COLLECTION).limit(100).get();
+    return res.data || [];
+  } catch (err) {
+    if (isMissingCollectionError(err)) return [];
+    throw err;
+  }
+}
+
+async function safeGetUserMap(openids = []) {
+  const ids = Array.from(new Set((openids || []).filter(Boolean)));
+  if (!ids.length) return {};
+  try {
+    const res = await db.collection(USERS_COLLECTION).where({
+      openid: _.in(ids)
+    }).get();
+    return (res.data || []).reduce((acc, item) => {
+      acc[item.openid] = item;
+      return acc;
+    }, {});
+  } catch (err) {
+    if (isMissingCollectionError(err)) return {};
+    throw err;
+  }
+}
+
+function sortFeedbackDesc(list) {
+  return (list || []).sort((a, b) => {
+    const timeA = a && a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    const timeB = b && b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    return timeB - timeA;
+  });
+}
+
+async function listFeedbackAdmin() {
+  const list = await safeListFeedback();
+  const userMap = await safeGetUserMap(list.map((item) => item.openid));
+  return sortFeedbackDesc(list).map((item) => ({
+    ...item,
+    userProfile: userMap[item.openid]
+      ? {
+          nickName: userMap[item.openid].nickName || "",
+          avatarUrl: userMap[item.openid].avatarUrl || ""
+        }
+      : null
+  }));
+}
+
+async function replyFeedback(openid, payload = {}) {
+  const docId = String(payload.docId || "").trim();
+  const reply = String(payload.reply || "").trim();
+  if (!docId) throw new Error("docId is required");
+  if (!reply) throw new Error("reply is required");
+
+  await db.collection(FEEDBACK_COLLECTION).doc(docId).update({
+    data: {
+      adminReply: reply,
+      status: "replied",
+      repliedAt: db.serverDate(),
+      repliedBy: openid,
+      updatedAt: db.serverDate()
+    }
+  });
+
+  return db.collection(FEEDBACK_COLLECTION).doc(docId).get().then((res) => res.data || null);
+}
+
 exports.main = async (event = {}) => {
   const { OPENID } = cloud.getWXContext();
   const action = event.action || "profile";
@@ -429,6 +561,22 @@ exports.main = async (event = {}) => {
         code: 0,
         message: "ok",
         data: await importAllContentFromStorage(OPENID)
+      };
+    }
+
+    if (action === "listFeedback") {
+      return {
+        code: 0,
+        message: "ok",
+        data: await listFeedbackAdmin()
+      };
+    }
+
+    if (action === "replyFeedback") {
+      return {
+        code: 0,
+        message: "ok",
+        data: await replyFeedback(OPENID, event.payload || {})
       };
     }
 

@@ -1,152 +1,205 @@
-/* 基础配置 [cite: 4] */
-page {
-  background: #F4F7FA;
-  font-family: -apple-system, "PingFang SC", sans-serif;
+.feedback-layout {
+  margin-top: 28rpx;
+  padding-bottom: 48rpx;
 }
 
-/* 修正后的代码 */
-.shell {
-  width: 90%;
-  margin: 0 auto;
+.feedback-panel {
+  padding: 30rpx;
 }
 
-.page {
-  padding: 40rpx 0 60rpx;
-}
-
-/* 主面板容器 [cite: 6] */
-.panel {
-  background: #FFFFFF;
-  border-radius: 32rpx;
-  box-shadow: 0 20rpx 40rpx rgba(17, 42, 70, 0.05);
-  padding: 48rpx 36rpx;
-}
-
-/* 头部样式 [cite: 7] */
-.header-section {
-  margin-bottom: 40rpx;
-}
-
-.title {
-  font-size: 38rpx;
-  font-weight: 600;
-  color: #112A46;
-  letter-spacing: 1rpx;
-}
-
-.subtitle {
-  margin-top: 16rpx;
-  font-size: 26rpx;
-  line-height: 1.6;
-  color: #6C7A8B;
-}
-
-/* 表单字段控制 [cite: 8] */
 .field {
-  margin-top: 36rpx;
+  margin-top: 28rpx;
 }
 
-.label {
-  margin-bottom: 16rpx;
-  font-size: 26rpx;
-  font-weight: 500;
-  color: #1D4367;
-  display: flex;
-  align-items: center;
+.field-label {
+  margin-bottom: 14rpx;
+  font-size: 24rpx;
+  color: #154212;
+  font-weight: 700;
 }
 
-.label-optional {
-  font-size: 22rpx;
-  color: #A0ABB8;
-  font-weight: normal;
-  margin-left: 8rpx;
-}
-
-/* 输入控件通用样式 [cite: 9, 10] */
 .picker-wrap,
-.input,
 .textarea {
   width: 100%;
-  border-radius: 20rpx;
-  background: #F8FAFC;
+  border-radius: 24rpx;
+  background: #f3f4f5;
   box-sizing: border-box;
-  font-size: 28rpx;
-  color: #1A2530;
-  border: 2rpx solid #EDF2F7;
-  transition: all 0.2s ease;
+  border: none;
 }
 
 .picker-wrap {
-  height: 96rpx;
+  height: 92rpx;
+  padding: 0 26rpx;
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 0 30rpx;
+  justify-content: space-between;
+  font-size: 26rpx;
+  color: #191c1d;
 }
 
-.arrow-down {
-  width: 0;
-  height: 0;
-  border-left: 10rpx solid transparent;
-  border-right: 10rpx solid transparent;
-  border-top: 10rpx solid #A0ABB8;
-}
-
-.input {
-  height: 96rpx;
-  padding: 0 30rpx;
+.picker-arrow {
+  font-size: 24rpx;
+  color: #727a75;
 }
 
 .textarea {
-  min-height: 280rpx;
-  padding: 24rpx 30rpx;
-  line-height: 1.6;
+  min-height: 260rpx;
+  padding: 24rpx 26rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #191c1d;
 }
 
-/* 交互状态 */
-.input-hover {
-  background: #F0F4F8;
-  border-color: #D1D9E4;
-}
-
-.placeholder-style {
-  color: #B2BECB;
-}
-
-/* 按钮区域 [cite: 11] */
-.btn-area {
-  margin-top: 56rpx;
+.textarea-placeholder {
+  color: #8a938c;
 }
 
 .submit-btn {
-  width: 100% !important;
-  height: 100rpx;
-  line-height: 100rpx;
-  border-radius: 50rpx;
-  background: linear-gradient(135deg, #112A46 0%, #1D4367 100%);
-  color: #FFFFFF;
-  font-size: 32rpx;
-  font-weight: 600;
-  box-shadow: 0 12rpx 24rpx rgba(17, 42, 70, 0.2);
-  padding: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.btn-hover {
-  opacity: 0.9;
-  transform: translateY(2rpx);
-  box-shadow: 0 6rpx 12rpx rgba(17, 42, 70, 0.2);
+  margin-top: 30rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 999rpx;
+  background: #154212;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 700;
 }
 
 .submit-btn::after {
   border: none;
 }
 
-.footer-tip {
-  margin-top: 24rpx;
-  text-align: center;
+.records-head {
+  margin-top: 32rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.section-title-small {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #154212;
+}
+
+.records-refresh {
   font-size: 22rpx;
-  color: #A0ABB8;
+  color: #0054cd;
+  font-weight: 700;
+}
+
+.records-loading {
+  padding: 120rpx 0 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.spinner {
+  width: 56rpx;
+  height: 56rpx;
+  border: 6rpx solid rgba(21, 66, 18, 0.12);
+  border-top-color: #154212;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-text {
+  margin-top: 18rpx;
+  font-size: 24rpx;
+  color: #68716c;
+}
+
+.records-list {
+  margin-top: 18rpx;
+}
+
+.record-card {
+  padding: 28rpx;
+  margin-bottom: 16rpx;
+}
+
+.record-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.record-status {
+  font-size: 20rpx;
+  font-weight: 700;
+}
+
+.record-status--pending {
+  color: #8a6a00;
+}
+
+.record-status--replied {
+  color: #2f8b55;
+}
+
+.record-content {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: #191c1d;
+}
+
+.record-date {
+  margin-top: 10rpx;
+  font-size: 18rpx;
+  color: #727a75;
+}
+
+.reply-box {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  border-radius: 24rpx;
+  background: #f3f4f5;
+}
+
+.reply-box--filled {
+  background: rgba(188, 240, 174, 0.2);
+}
+
+.reply-box__title {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #154212;
+}
+
+.reply-box__text {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.75;
+  color: #4d5650;
+}
+
+.reply-box__meta {
+  margin-top: 10rpx;
+  font-size: 18rpx;
+  color: #727a75;
+}
+
+.empty-state {
+  padding: 48rpx 28rpx;
+  text-align: center;
+}
+
+.empty-state__title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #191c1d;
+}
+
+.empty-state__desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #68716c;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }

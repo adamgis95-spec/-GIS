@@ -74,7 +74,10 @@ async function submitFeedback(openid, payload = {}) {
       type,
       content,
       contact,
-      status: "new",
+      status: "pending",
+      adminReply: "",
+      repliedAt: null,
+      repliedBy: "",
       createdAt: db.serverDate(),
       updatedAt: db.serverDate()
     }
