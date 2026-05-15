@@ -35,6 +35,10 @@ page {
   box-shadow: 0 8rpx 24rpx rgba(12, 31, 80, 0.05);
 }
 
+.panel-secondary {
+  border-left: 8rpx solid #112a46;
+}
+
 .panel-hover {
   transform: scale(0.98);
   opacity: 0.92;

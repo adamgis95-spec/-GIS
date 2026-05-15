@@ -4,29 +4,12 @@
 </view>
 
 <view class="page" wx:elif="{{item}}">
-  <view class="topbar">
-    <view class="topbar__inner">
-      <view class="topbar__left">
-        <view class="topbar__menu">
-          <view></view>
-          <view></view>
-          <view></view>
-        </view>
-        <view class="topbar__brand">Wutong GIS</view>
-      </view>
-      <view class="topbar__avatar" bindtap="goMyPage">
-        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
-      </view>
-    </view>
-  </view>
-
   <view class="shell detail-hero">
-    <view class="detail-hero__kicker">{{item.category || 'Data Resource'}}</view>
+    <view class="detail-hero__kicker">{{item.category || '数据资源'}}</view>
     <view class="detail-hero__title">{{item.name}}</view>
     <view class="detail-hero__desc">{{item.summary}}</view>
     <view class="detail-hero__chips">
       <view class="editorial-chip">{{item.tags[0] || '通用数据'}}</view>
-      <view class="editorial-chip blue" bindtap="onToggleFavorite">{{isFavorited ? '已收藏' : '加入收藏'}}</view>
     </view>
   </view>
 
@@ -36,10 +19,6 @@
       <view class="detail-summary__flag">{{item.downloadUrl ? '可获取' : '说明型资源'}}</view>
     </view>
     <view class="detail-summary__grid">
-      <view class="detail-summary__item">
-        <view class="detail-summary__label">收藏状态</view>
-        <view class="detail-summary__value">{{isFavorited ? '已收藏' : '未收藏'}}</view>
-      </view>
       <view class="detail-summary__item">
         <view class="detail-summary__label">数据分类</view>
         <view class="detail-summary__value">{{item.category || '其他'}}</view>
@@ -63,11 +42,6 @@
   <view class="shell detail-card">
     <view class="detail-card__title">内容说明</view>
     <view class="detail-card__text">{{item.desc}}</view>
-  </view>
-
-  <view class="shell detail-card detail-card--soft">
-    <view class="detail-card__title">使用方式</view>
-    <view class="detail-card__text">文档入口可查看说明，下载资源可直接获取数据。</view>
   </view>
 
   <view style="height: 190rpx;"></view>

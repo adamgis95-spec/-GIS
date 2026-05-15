@@ -1,20 +1,4 @@
 <view class="page with-bottom-nav">
-  <view class="topbar">
-    <view class="topbar__inner">
-      <view class="topbar__left">
-        <view class="topbar__menu">
-          <view></view>
-          <view></view>
-          <view></view>
-        </view>
-        <view class="topbar__brand">Wutong GIS</view>
-      </view>
-      <view class="topbar__avatar">
-        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
-      </view>
-    </view>
-  </view>
-
   <view class="shell profile-hero">
     <view class="profile-card">
       <view class="profile-avatar">
@@ -75,18 +59,18 @@
     </view>
     <view class="action-card" bindtap="goFeedbackPage">
       <view class="action-card__icon action-card__icon--blue">评</view>
-      <view class="action-card__title">提交反馈</view>
-      <view class="action-card__desc">提交资源需求，同时查看管理员回复</view>
+      <view class="action-card__title">我的反馈</view>
+      <view class="action-card__desc">查看反馈记录和管理员回复</view>
     </view>
     <view class="action-card" bindtap="goContactPage">
       <view class="action-card__icon">联</view>
       <view class="action-card__title">联系客服</view>
       <view class="action-card__desc">前往联系方式页面，查看社群与服务入口</view>
     </view>
-    <view class="action-card" bindtap="showComingSoon">
-      <view class="action-card__icon action-card__icon--gray">学</view>
-      <view class="action-card__title">学习记录</view>
-      <view class="action-card__desc">查看学习进度与后续学习内容</view>
+    <view class="action-card" bindtap="goServicesPage">
+      <view class="action-card__icon">服</view>
+      <view class="action-card__title">技术服务</view>
+      <view class="action-card__desc">制图、数据处理、代码定制等专业服务</view>
     </view>
   </view>
 
@@ -124,26 +108,4 @@
     </view>
   </view>
 
-  <view class="bottom-nav">
-    <view class="bottom-nav__item" data-url="/pages/home-page/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">首页</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/data-list/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">数据</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">教程</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/packages/services/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">服务</text>
-    </view>
-    <view class="bottom-nav__item bottom-nav__item--active" data-url="/pages/my/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">我的</text>
-    </view>
-  </view>
 </view>

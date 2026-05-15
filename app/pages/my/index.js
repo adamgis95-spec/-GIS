@@ -48,6 +48,9 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 4 });
+    }
     this.bootstrapPage();
     this.loadAdminAccess();
   },
@@ -167,7 +170,7 @@ Page({
   },
 
   goFeedbackPage() {
-    wx.navigateTo({ url: "/pages/feedback/index" });
+    wx.navigateTo({ url: "/pages/my-feedback/index" });
   },
 
   goContactPage() {
@@ -199,13 +202,13 @@ Page({
     wx.navigateTo({ url: "/pages/admin/index" });
   },
 
-  showComingSoon() {
-    wx.showToast({ title: "功能开发中", icon: "none" });
+  goServicesPage() {
+    wx.navigateTo({ url: "/pages/services/index" });
   },
 
   switchMainTab(e) {
     const url = e.currentTarget.dataset.url;
     if (!url || `/${this.route}` === url) return;
-    wx.reLaunch({ url });
+    wx.switchTab({ url });
   }
 });

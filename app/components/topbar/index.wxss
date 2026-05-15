@@ -1,0 +1,16 @@
+.topbar__back {
+  width: 42rpx;
+  height: 42rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar__back-icon {
+  width: 20rpx;
+  height: 20rpx;
+  border-left: 4rpx solid #154212;
+  border-bottom: 4rpx solid #154212;
+  transform: rotate(45deg);
+  margin-left: 8rpx;
+}

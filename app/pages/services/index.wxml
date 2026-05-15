@@ -1,0 +1,78 @@
+<view class="page with-bottom-nav">
+  <topbar bind:avatartap="openMyPage" />
+
+  <view class="shell service-hero">
+    <view class="service-hero__badge">专业技术支持</view>
+    <view class="service-hero__title">梧桐地理技术服务</view>
+    <view class="service-hero__desc">为科研、课程项目和制图需求提供更明确的技术支持。</view>
+    <view class="service-hero__mark">◎</view>
+  </view>
+
+  <view class="shell service-block">
+    <view class="service-block__title">核心服务领域</view>
+    <view class="service-grid">
+      <block wx:for="{{services}}" wx:key="id">
+        <view class="service-card service-card--{{index}}" bindtap="openContact">
+          <image src="{{item.icon}}" mode="aspectFit" class="service-card__icon"></image>
+          <view class="service-card__title">{{item.name}}</view>
+          <view class="service-card__desc">{{item.desc}}</view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="shell service-block">
+    <view class="service-block__title">服务流程</view>
+    <view class="workflow-card">
+      <view class="workflow-line"></view>
+      <block wx:for="{{steps}}" wx:key="num">
+        <view class="workflow-item">
+          <view class="workflow-index {{index < 2 ? 'workflow-index--done' : ''}}">{{index + 1}}</view>
+          <view class="workflow-copy">
+            <view class="workflow-title">{{item.title}}</view>
+            <view class="workflow-desc">{{item.desc}}</view>
+          </view>
+        </view>
+      </block>
+    </view>
+  </view>
+
+  <view class="shell service-block">
+    <view class="service-block__title">精选案例</view>
+    <swiper class="case-swiper" indicator-dots="true" autoplay="true" interval="4000" circular="true" indicator-active-color="#154212">
+      <block wx:for="{{cases}}" wx:key="*this">
+        <swiper-item>
+          <view class="case-card">
+            <image src="{{item}}" mode="aspectFit" class="case-card__img"></image>
+          </view>
+        </swiper-item>
+      </block>
+    </swiper>
+  </view>
+
+  <view class="shell cta-card">
+    <view class="cta-card__title">准备好开始了吗？</view>
+    <view class="cta-card__desc">点击下方按钮，继续使用你当前已有的咨询弹窗和联系方式。</view>
+    <button class="cta-card__button" bindtap="openContact">立即咨询</button>
+  </view>
+
+  <view class="shell trust-row">
+    <view class="trust-item">100% 原创承诺</view>
+    <view class="trust-item">准时交付保障</view>
+    <view class="trust-item">学术隐私加密</view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showContactModal}}" bindtap="closeModal">
+    <view class="modal-content" catchtap="preventClose">
+      <view class="modal-title">联系我们</view>
+      <image src="/assets/my.jpg" mode="widthFix" class="modal-qr" show-menu-by-longpress="true"></image>
+      <view class="modal-tip">长按识别二维码，或点击下方复制微信号</view>
+      <view class="modal-copy" bindtap="copyWx">
+        <text class="modal-copy__label">微信号</text>
+        <text class="modal-copy__value">{{wechatId}}</text>
+        <text class="modal-copy__btn">复制</text>
+      </view>
+      <view class="modal-close" bindtap="closeModal">关闭</view>
+    </view>
+  </view>
+</view>

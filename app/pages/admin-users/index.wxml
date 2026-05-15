@@ -1,0 +1,79 @@
+<view class="page" wx:if="{{isAdmin}}">
+  <view class="hero">
+    <view class="hero-title">用户与管理员</view>
+    <view class="hero-desc">这里展示 users 集合中的现有用户。管理员权限由云函数校验，只有超级管理员可以修改。</view>
+  </view>
+
+  <view class="toolbar">
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索昵称或 openid"
+      confirm-type="search"
+      bindinput="onSearchInput"
+      bindconfirm="onSearchConfirm"
+    />
+    <view class="search-btn" bindtap="onSearchConfirm">搜索</view>
+    <view class="clear-btn" bindtap="onClearSearch">清空</view>
+  </view>
+
+  <view class="permission-note {{canManageAdmins ? 'permission-note--active' : ''}}">
+    {{canManageAdmins ? '当前账号可设置管理员' : '当前账号只能查看用户，不能设置管理员'}}
+  </view>
+
+  <view class="loading" wx:if="{{loading}}">
+    <view class="loading-text">正在加载用户...</view>
+  </view>
+
+  <view class="user-list" wx:else>
+    <block wx:for="{{users}}" wx:key="_id">
+      <view class="user-card">
+        <view class="user-card__head">
+          <view class="user-card__avatar">
+            <image
+              wx:if="{{item.avatarUrl}}"
+              class="user-card__avatar-image"
+              src="{{item.avatarUrl}}"
+              mode="aspectFill"
+            ></image>
+            <view wx:else class="user-card__avatar-text">{{item.avatarText}}</view>
+          </view>
+          <view class="user-card__main">
+            <view class="user-card__name">{{item.displayName}}</view>
+            <view class="user-card__openid" data-openid="{{item.openid}}" bindtap="copyOpenid">
+              {{item.openidShort}}
+            </view>
+          </view>
+          <view class="user-card__badge {{item.adminClass}}">{{item.adminText}}</view>
+        </view>
+
+        <view class="user-card__meta">更新于 {{item.updatedText}}</view>
+
+        <view class="user-card__actions">
+          <button
+            wx:if="{{canManageAdmins && item.canToggle}}"
+            class="admin-btn {{item.isAdmin ? 'admin-btn--danger' : ''}}"
+            loading="{{savingOpenid === item.openid}}"
+            data-openid="{{item.openid}}"
+            data-admin="{{item.isAdmin}}"
+            data-can-toggle="{{item.canToggle}}"
+            bindtap="toggleAdmin"
+          >
+            {{item.actionText}}
+          </button>
+          <view wx:elif="{{item.isSuperAdmin}}" class="locked-text">超级管理员不可取消</view>
+          <view wx:elif="{{item.isBuiltInAdmin}}" class="locked-text">内置管理员需改代码调整</view>
+          <view wx:else class="locked-text">无设置权限</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="empty" wx:if="{{users.length === 0}}">
+      users 集合中暂无可展示用户
+    </view>
+  </view>
+</view>
+
+<view class="empty" wx:elif="{{!checking}}">
+  <view class="empty-text">无权限访问</view>
+</view>

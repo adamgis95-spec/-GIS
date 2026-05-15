@@ -8,7 +8,10 @@ Page({
     loading: false
   },
 
-  onLoad() {
+  onLoad(options = {}) {
+    if (options.initialCat) {
+      this.setData({ keyword: options.initialCat });
+    }
     this.ensureAdmin().then((ok) => {
       if (ok) this.loadList();
     });

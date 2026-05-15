@@ -1,14 +1,5 @@
 App({
   onLaunch() {
-    if (!wx.cloud) {
-      console.error("Please use base library 2.2.3 or above to use cloud capability.");
-    } else {
-      wx.cloud.init({
-        env: "cloud1-2gjrv96d6df9b96f",
-        traceUser: true
-      });
-    }
-
     this.globalData = {
       datasets: [],
       datasetsUpdatedAt: 0,
@@ -20,8 +11,37 @@ App({
       favoriteMap: {
         dataset: {},
         tutorial: {}
-      }
+      },
+      _datasetsPromise: null,
+      _newsPromise: null,
+      _tutorialsPromise: null
     };
+
+    if (!wx.cloud) {
+      console.error("Please use base library 2.2.3 or above to use cloud capability.");
+      return;
+    }
+
+    wx.cloud.init({
+      env: "cloud1-2gjrv96d6df9b96f",
+      traceUser: true
+    });
+
+    this._prefetchHomeData();
+  },
+
+  _prefetchHomeData() {
+    const callContentjson = (type) => new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: "contentjson",
+        data: { type, forceRefresh: false },
+        success: (res) => resolve(res.result || {}),
+        fail: reject
+      });
+    });
+    this.globalData._datasetsPromise = callContentjson("datasets");
+    this.globalData._newsPromise = callContentjson("news");
+    this.globalData._tutorialsPromise = callContentjson("tutorials");
   },
 
   setUserSummary(summary) {

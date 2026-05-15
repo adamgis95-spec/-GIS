@@ -120,6 +120,35 @@ async function listFeedback(openid) {
   }
 }
 
+async function deleteFeedback(openid, docId) {
+  const id = String(docId || "").trim();
+  if (!id) {
+    return { code: 400, message: "docId is required", data: null };
+  }
+
+  let item = null;
+  try {
+    const res = await db.collection(FEEDBACK_COLLECTION).doc(id).get();
+    item = res.data || null;
+  } catch (err) {
+    if (isMissingCollectionError(err)) item = null;
+    else throw err;
+  }
+  if (!item || item.openid !== openid) {
+    return { code: 403, message: "permission denied", data: null };
+  }
+
+  await db.collection(FEEDBACK_COLLECTION).doc(id).remove();
+  return {
+    code: 0,
+    message: "ok",
+    data: {
+      deleted: true,
+      summary: await buildSummary(openid)
+    }
+  };
+}
+
 exports.main = async (event = {}) => {
   const { OPENID } = cloud.getWXContext();
   const action = event.action || "list";
@@ -127,6 +156,10 @@ exports.main = async (event = {}) => {
   try {
     if (action === "submit") {
       return await submitFeedback(OPENID, event.payload || {});
+    }
+
+    if (action === "delete") {
+      return await deleteFeedback(OPENID, event.docId || (event.payload && event.payload.docId));
     }
 
     return await listFeedback(OPENID);

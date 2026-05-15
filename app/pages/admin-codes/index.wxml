@@ -1,0 +1,34 @@
+<view class="page" wx:if="{{!checking}}">
+  <view class="toolbar">
+    <input
+      class="search"
+      placeholder="搜索标题、语言、标签"
+      value="{{keyword}}"
+      bindinput="onSearchInput"
+      confirm-type="search"
+      bindconfirm="onSearchConfirm"
+    />
+    <view class="toolbar-btn ghost" bindtap="onClearSearch">清空</view>
+    <view class="toolbar-btn" bindtap="goCreate">新增</view>
+  </view>
+
+  <view class="list">
+    <block wx:for="{{list}}" wx:key="_id">
+      <view class="card">
+        <view class="card-head">
+          <view class="title">{{item.name}}</view>
+          <view class="status {{item.status === 'published' ? 'published' : 'draft'}}">
+            {{item.status === 'published' ? '已发布' : '草稿'}}
+          </view>
+        </view>
+        <view class="meta">语言：{{item.category || '其他'}} | ID：{{item.id}}</view>
+        <view class="desc">{{item.desc}}</view>
+        <view class="actions">
+          <view class="action edit" data-id="{{item._id}}" bindtap="goEdit">编辑</view>
+          <view class="action delete" data-item="{{item}}" bindtap="onDelete">删除</view>
+        </view>
+      </view>
+    </block>
+    <view class="empty" wx:if="{{!loading && list.length === 0}}">暂无代码资源</view>
+  </view>
+</view>

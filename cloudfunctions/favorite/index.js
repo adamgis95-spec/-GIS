@@ -9,8 +9,19 @@ const USERS_COLLECTION = "users";
 const FEEDBACK_COLLECTION = "feedback";
 
 function isMissingCollectionError(err) {
-  const message = err && err.message ? err.message : "";
-  return message.includes("does not exist") || message.includes("Collection");
+  if (!err) return false;
+  const parts = [err.message, err.errMsg, err.code, err.errCode]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return parts.includes("does not exist")
+    || parts.includes("doesn't exist")
+    || parts.includes("not exist")
+    || parts.includes("not found")
+    || parts.includes("collection not")
+    || parts.includes("集合不存在")
+    || parts.includes("collection_not_exist")
+    || parts.includes("-502005");
 }
 
 function normalizeTargetType(targetType) {
@@ -139,19 +150,29 @@ async function getStatus(openid, targetType, targetIds) {
   }
 }
 
-async function listFavorites(openid, targetType) {
+async function listAllFavorites(where) {
   try {
-    let query = db.collection(FAVORITES_COLLECTION).where({ openid });
-    if (targetType) {
-      query = db.collection(FAVORITES_COLLECTION).where({ openid, targetType });
-    }
+    const countRes = await db.collection(FAVORITES_COLLECTION).where(where).count();
+    const total = countRes.total || 0;
+    if (!total) return [];
 
-    const res = await query.limit(100).get();
-    return { list: sortByCreatedAtDesc(res.data || []) };
+    const batchSize = 100;
+    const tasks = [];
+    for (let offset = 0; offset < total; offset += batchSize) {
+      tasks.push(db.collection(FAVORITES_COLLECTION).where(where).skip(offset).limit(batchSize).get());
+    }
+    const results = await Promise.all(tasks);
+    return results.reduce((acc, item) => acc.concat((item && item.data) || []), []);
   } catch (err) {
-    if (isMissingCollectionError(err)) return { list: [] };
+    if (isMissingCollectionError(err)) return [];
     throw err;
   }
+}
+
+async function listFavorites(openid, targetType) {
+  const where = targetType ? { openid, targetType } : { openid };
+  const list = await listAllFavorites(where);
+  return { list: sortByCreatedAtDesc(list) };
 }
 
 exports.main = async (event = {}) => {

@@ -1,0 +1,126 @@
+page {
+  background: #f4f6f9;
+}
+
+.page {
+  padding: 24rpx;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.search {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  padding: 0 22rpx;
+  border-radius: 20rpx;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.toolbar-btn {
+  min-width: 100rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  text-align: center;
+  border-radius: 20rpx;
+  background: #112a46;
+  color: #fff;
+  font-size: 24rpx;
+}
+
+.toolbar-btn.ghost {
+  background: #e8edf3;
+  color: #44576d;
+}
+
+.list {
+  margin-top: 24rpx;
+}
+
+.card {
+  margin-bottom: 20rpx;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(12, 31, 80, 0.05);
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.title {
+  flex: 1;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1a2530;
+}
+
+.status {
+  padding: 6rpx 14rpx;
+  border-radius: 999rpx;
+  font-size: 20rpx;
+}
+
+.status.published {
+  background: #e8f7ef;
+  color: #0f8a4b;
+}
+
+.status.draft {
+  background: #f2f4f7;
+  color: #768396;
+}
+
+.meta {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  color: #7c8795;
+}
+
+.desc {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #556371;
+}
+
+.actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.action {
+  min-width: 110rpx;
+  height: 62rpx;
+  line-height: 62rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  font-size: 24rpx;
+}
+
+.action.edit {
+  background: #eaf2fb;
+  color: #1d5fa7;
+}
+
+.action.delete {
+  background: #fff0ee;
+  color: #c24f46;
+}
+
+.empty {
+  padding: 80rpx 0;
+  text-align: center;
+  color: #9aa4b0;
+  font-size: 26rpx;
+}

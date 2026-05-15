@@ -1,0 +1,18 @@
+<view class="topbar">
+  <view class="topbar__inner">
+    <view class="topbar__left">
+      <view wx:if="{{showBack}}" class="topbar__back" bindtap="onBack">
+        <view class="topbar__back-icon"></view>
+      </view>
+      <view wx:else class="topbar__menu">
+        <view></view>
+        <view></view>
+        <view></view>
+      </view>
+      <view class="topbar__brand">{{title}}</view>
+    </view>
+    <view wx:if="{{!showBack}}" class="topbar__avatar" bindtap="onAvatarTap">
+      <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
+    </view>
+  </view>
+</view>

@@ -1,32 +1,8 @@
 <view class="page with-bottom-nav">
-  <view class="topbar">
-    <view class="topbar__inner">
-      <view class="topbar__left">
-        <view class="topbar__menu">
-          <view></view>
-          <view></view>
-          <view></view>
-        </view>
-        <view class="topbar__brand">Wutong GIS</view>
-      </view>
-      <view class="topbar__avatar" bindtap="openMyPage">
-        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
-      </view>
-    </view>
-  </view>
-
-  <view class="shell search-shell">
-    <view class="search-prompt" bindtap="openSearchPanel">
-      <view class="search-prompt__icon">搜</view>
-      <view class="search-prompt__text">搜索数据资源、教程内容与技术服务</view>
-      <view class="search-prompt__mic">选</view>
-    </view>
-  </view>
-
   <view class="shell section-block-home">
     <view class="section-row">
       <view class="section-title-small">最新数据资源</view>
-      <view class="section-link" data-url="/pages/data-list/index" bindtap="goPage">查看全部</view>
+      <view class="section-link" data-url="/pages/data-list/index" bindtap="goTab">查看全部</view>
     </view>
 
     <scroll-view
@@ -88,12 +64,14 @@
   <view class="shell section-block-home">
     <view class="section-row">
       <view class="section-title-small">精品教程推荐</view>
-      <view class="section-link" data-url="/pages/tutorial-center/index" bindtap="goPage">全部教程</view>
+      <view class="section-link" data-url="/pages/tutorial-center/index" bindtap="goTab">全部教程</view>
     </view>
     <view class="tutorial-highlight-list">
       <block wx:for="{{tutorialHighlights}}" wx:key="title">
         <view class="tutorial-highlight" data-url="{{item.url}}" bindtap="goPage">
-          <view class="tutorial-highlight__thumb tutorial-highlight__thumb--{{item.tone}}"></view>
+          <view class="tutorial-highlight__thumb tutorial-highlight__thumb--{{item.tone}}">
+            <image wx:if="{{item.coverIsImage}}" class="tutorial-highlight__image" src="{{item.cover}}" mode="aspectFill"></image>
+          </view>
           <view class="tutorial-highlight__body">
             <view class="tutorial-highlight__tag">{{item.tag}}</view>
             <view class="tutorial-highlight__title">{{item.title}}</view>
@@ -104,26 +82,11 @@
     </view>
   </view>
 
-  <view class="bottom-nav">
-    <view class="bottom-nav__item bottom-nav__item--active" data-url="/pages/home-page/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">首页</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/data-list/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">数据</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">教程</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/packages/services/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">服务</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/my/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">我的</text>
+  <view class="shell section-block-home">
+    <view class="feedback-cta editorial-card" bindtap="goFeedbackPage">
+      <view class="feedback-cta__text">需要特定数据或教程？</view>
+      <view class="feedback-cta__desc">告诉我你的需求，我们会优先补充。</view>
+      <view class="feedback-cta__link">提交反馈 →</view>
     </view>
   </view>
 </view>

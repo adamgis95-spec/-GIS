@@ -1,20 +1,4 @@
 <view class="page with-bottom-nav">
-  <view class="topbar">
-    <view class="topbar__inner">
-      <view class="topbar__left">
-        <view class="topbar__menu">
-          <view></view>
-          <view></view>
-          <view></view>
-        </view>
-        <view class="topbar__brand">Wutong GIS</view>
-      </view>
-      <view class="topbar__avatar" bindtap="openMyPage">
-        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
-      </view>
-    </view>
-  </view>
-
   <view class="shell list-search-wrap">
     <view class="list-search">
       <view class="list-search__icon">搜</view>
@@ -28,12 +12,6 @@
       />
       <view class="list-search__clear" wx:if="{{searchQuery.length > 0}}" bindtap="onClearSearch">清空</view>
     </view>
-  </view>
-
-  <view class="shell list-hero">
-    <view class="section-kicker">Academic Resources</view>
-    <view class="section-title">数据资源中心</view>
-    <view class="section-desc">探索专业的地理信息系统资源。这里直接承接全站数据浏览、检索和详情跳转。</view>
   </view>
 
   <scroll-view class="chip-scroll shell" scroll-x="true" show-scrollbar="false" enhanced="true">
@@ -53,28 +31,25 @@
 
   <view class="shell data-layout" wx:else>
     <block wx:if="{{filtered.length > 0}}">
-      <view class="featured-resource" wx:if="{{index === 0}}" hidden="true"></view>
-      <block wx:for="{{filtered}}" wx:key="id">
-        <view wx:if="{{index === 0}}" class="featured-resource" data-id="{{item.id}}" bindtap="goDetail">
-          <view class="featured-resource__media" style="background: {{item.thumbnailGradient}};"></view>
-          <image wx:if="{{item.thumbnailIsImage}}" class="featured-resource__image" src="{{item.thumbnail}}" mode="aspectFill"></image>
-          <view class="featured-resource__overlay"></view>
-            <view class="featured-resource__content">
-              <view class="featured-resource__title">{{item.name}}</view>
-              <view class="featured-resource__desc">{{item.summary}}</view>
-              <view class="featured-resource__button">查看详情</view>
-            </view>
-          </view>
-      </block>
+      <view class="featured-resource" data-id="{{featuredItem.id}}" bindtap="goDetail" wx:if="{{featuredItem}}">
+        <view class="featured-resource__media" style="background: {{featuredItem.thumbnailGradient}};"></view>
+        <image wx:if="{{featuredItem.thumbnailIsImage}}" class="featured-resource__image" src="{{featuredItem.thumbnail}}" mode="aspectFill"></image>
+        <view class="featured-resource__overlay"></view>
+        <view class="featured-resource__content">
+          <view class="featured-resource__title">{{featuredItem.name}}</view>
+          <view class="featured-resource__desc">{{featuredItem.summary}}</view>
+          <view class="featured-resource__button">查看详情</view>
+        </view>
+      </view>
 
       <view class="card-grid">
-        <block wx:for="{{filtered}}" wx:key="id">
-          <view wx:if="{{index > 0}}" class="data-card" data-id="{{item.id}}" bindtap="goDetail">
+        <block wx:for="{{gridList}}" wx:key="id">
+          <view class="data-card" data-id="{{item.id}}" bindtap="goDetail">
             <view class="data-card__thumb" style="background: {{item.thumbnailGradient}};">
               <image wx:if="{{item.thumbnailIsImage}}" class="data-card__thumb-image" src="{{item.thumbnail}}" mode="aspectFill"></image>
             </view>
             <view class="data-card__head">
-              <view class="data-card__icon data-card__icon--{{index % 3}}">{{index + 1}}</view>
+              <view class="data-card__icon data-card__icon--{{index % 3}}">{{index + 2}}</view>
               <view class="editorial-chip blue">{{item.category || '资源'}}</view>
             </view>
             <view class="data-card__title">{{item.name}}</view>
@@ -92,29 +67,6 @@
       <image src="/assets/icons/empty.png" mode="widthFix" class="empty-state__img"></image>
       <view class="empty-state__title">{{searchQuery ? '没有找到相关资源' : '当前分类暂无数据'}}</view>
       <view class="empty-state__desc">你可以继续切换分类或返回首页。</view>
-    </view>
-  </view>
-
-  <view class="bottom-nav">
-    <view class="bottom-nav__item" data-url="/pages/home-page/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">首页</text>
-    </view>
-    <view class="bottom-nav__item bottom-nav__item--active" data-url="/pages/data-list/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">数据</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">教程</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/packages/services/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">服务</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/my/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">我的</text>
     </view>
   </view>
 </view>

@@ -1,4 +1,5 @@
 const { datasets: localDatasets } = require("../../utils/datasets");
+const { isCodeShare } = require("../../utils/codes");
 const { getFavoriteStatus, toggleFavorite } = require("../../utils/user-service");
 const { resolveItemsFileFields } = require("../../utils/cloud-file");
 const app = getApp();
@@ -63,7 +64,9 @@ function adaptDatasetItem(item, index) {
 }
 
 function adaptDatasetList(list) {
-  return (list || []).map((item, index) => adaptDatasetItem(item || {}, index));
+  return (list || [])
+    .filter((item) => !isCodeShare(item))
+    .map((item, index) => adaptDatasetItem(item || {}, index));
 }
 
 function formatDate(value) {
@@ -138,7 +141,7 @@ Page({
   },
 
   goMyPage() {
-    wx.navigateTo({ url: "/pages/my/index" });
+    wx.switchTab({ url: "/pages/my/index" });
   },
 
   refreshFavoriteStatus() {

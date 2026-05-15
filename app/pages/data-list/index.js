@@ -1,4 +1,5 @@
 const { datasets: localDatasets } = require("../../utils/datasets");
+const { isCodeShare } = require("../../utils/codes");
 const { resolveItemsFileFields } = require("../../utils/cloud-file");
 const app = getApp();
 
@@ -64,15 +65,19 @@ function adaptDatasetItem(item, index) {
 }
 
 function adaptDatasetList(list) {
-  return (list || []).map((item, index) => adaptDatasetItem(item || {}, index));
+  return (list || [])
+    .filter((item) => !isCodeShare(item))
+    .map((item, index) => adaptDatasetItem(item || {}, index));
 }
 
 Page({
   data: {
-    categories: ["全部", "GIS数据", "遥感产品", "人文数据", "自然数据", "代码分享", "软件资源", "其他"],
+    categories: ["全部", "GIS数据", "遥感产品", "人文数据", "自然数据", "软件资源", "其他"],
     currentCategory: "全部",
     searchQuery: "",
     filtered: [],
+    featuredItem: null,
+    gridList: [],
     datasets: [],
     loading: true
   },
@@ -90,6 +95,9 @@ Page({
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
+    }
     if (this.data.loading) return;
     if (this.shouldRefreshRemote()) {
       this.loadDatasets();
@@ -128,7 +136,7 @@ Page({
   },
 
   openMyPage() {
-    wx.navigateTo({ url: "/pages/my/index" });
+    wx.switchTab({ url: "/pages/my/index" });
   },
 
   filterList() {
@@ -138,7 +146,7 @@ Page({
     const query = this.data.searchQuery.trim().toLowerCase();
     const cat = this.data.currentCategory;
 
-    let list = all;
+    let list = all.filter((item) => !isCodeShare(item));
     if (cat && cat !== "全部") {
       list = list.filter((item) => item.category === cat);
     }
@@ -150,7 +158,9 @@ Page({
         return nameMatch || descMatch || tagMatch;
       });
     }
-    this.setData({ filtered: list });
+    const featuredItem = list[0] || null;
+    const gridList = list.slice(1);
+    this.setData({ filtered: list, featuredItem, gridList });
   },
 
   goDetail(e) {
@@ -161,7 +171,7 @@ Page({
   switchMainTab(e) {
     const url = e.currentTarget.dataset.url;
     if (!url || `/${this.route}` === url) return;
-    wx.reLaunch({ url });
+    wx.switchTab({ url });
   },
 
   goMore(e) {
@@ -183,7 +193,7 @@ Page({
     this.setData({ loading: true });
     wx.cloud.callFunction({
       name: "contentjson",
-      data: { type: "datasets", forceRefresh: true },
+      data: { type: "datasets", forceRefresh: false },
       success: (res) => {
         const result = res.result || {};
         if (typeof result.code === "number" && result.code !== 0) {

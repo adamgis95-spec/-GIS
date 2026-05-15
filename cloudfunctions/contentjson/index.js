@@ -7,7 +7,8 @@ const db = cloud.database();
 const DEFAULT_FILE_ID_MAP = {
   datasets: "cloud://cloud1-2gjrv96d6df9b96f.636c-cloud1-2gjrv96d6df9b96f-1329417168/datasets.json",
   news: "cloud://cloud1-2gjrv96d6df9b96f.636c-cloud1-2gjrv96d6df9b96f-1329417168/new.json",
-  tutorials: "cloud://cloud1-2gjrv96d6df9b96f.636c-cloud1-2gjrv96d6df9b96f-1329417168/tutorials.json"
+  tutorials: "cloud://cloud1-2gjrv96d6df9b96f.636c-cloud1-2gjrv96d6df9b96f-1329417168/tutorials.json",
+  codes: "cloud://cloud1-2gjrv96d6df9b96f.636c-cloud1-2gjrv96d6df9b96f-1329417168/datasets.json"
 };
 const TYPE_ALIAS = {
   new: "news"
@@ -36,6 +37,14 @@ const CONTENT_CONFIG = {
     publishedWhere: { status: "published" },
     orderBy: [
       ["date", "desc"],
+      ["id", "desc"]
+    ]
+  },
+  codes: {
+    collection: "codes",
+    publishedWhere: { status: "published" },
+    orderBy: [
+      ["sort", "desc"],
       ["id", "desc"]
     ]
   }
@@ -75,6 +84,26 @@ function normalizeType(type) {
   if (!type) return "";
   const raw = String(type).trim();
   return TYPE_ALIAS[raw] || raw;
+}
+
+function isCodeShareItem(item) {
+  return item && String(item.category || "").trim() === "代码分享";
+}
+
+function normalizeStorageContent(type, parsed) {
+  const list = Array.isArray(parsed) ? parsed : [];
+  if (type === "datasets") {
+    return list.filter((item) => !isCodeShareItem(item));
+  }
+  if (type === "codes") {
+    return list
+      .filter(isCodeShareItem)
+      .map((item) => ({
+        ...item,
+        category: Array.isArray(item.tags) && item.tags[1] ? item.tags[1] : "其他"
+      }));
+  }
+  return list;
 }
 
 function loadConfigMap() {
@@ -136,8 +165,8 @@ async function resolveCloudFileFields(list, fields) {
 }
 
 async function normalizeClientContent(type, list) {
-  if (type === "datasets") {
-    return resolveCloudFileFields(list, ["thumbnail"]);
+  if (type === "datasets" || type === "codes") {
+    return resolveCloudFileFields(list, ["thumbnail", "cover", "image", "icon"]);
   }
   if (type === "tutorials") {
     return resolveCloudFileFields(list, ["cover"]);
@@ -169,7 +198,8 @@ async function listPublishedContent(type) {
       );
     }
     const results = await Promise.all(tasks);
-    return results.flatMap((item) => item.data || []);
+    const list = results.flatMap((item) => item.data || []);
+    return type === "datasets" ? list.filter((item) => !isCodeShareItem(item)) : list;
   } catch (err) {
     if (isMissingCollectionError(err)) return [];
     throw err;
@@ -208,7 +238,8 @@ async function getDatabaseFirstData(type, forceRefresh) {
   const fileID = configMap[type];
   const downloadRes = await cloud.downloadFile({ fileID });
   const parsed = parseJsonBuffer(downloadRes.fileContent, type);
-  const normalizedParsed = await normalizeClientContent(type, parsed);
+  const storageList = normalizeStorageContent(type, parsed);
+  const normalizedParsed = await normalizeClientContent(type, storageList);
   memoryCache.set(type, {
     data: normalizedParsed,
     source: "storage",

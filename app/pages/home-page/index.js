@@ -1,11 +1,31 @@
 const app = getApp();
 const { datasets: localDatasets } = require("../../utils/datasets");
+const { isCodeShare } = require("../../utils/codes");
 const { fetchUserSummary, getCachedUserSummary } = require("../../utils/user-service");
 const { resolveItemsFileFields } = require("../../utils/cloud-file");
 
 const CLIENT_CACHE_TTL_MS = 10 * 1000;
 const CARD_TONES = ["green", "blue", "earth"];
 const DEFAULT_THUMBNAIL = "linear-gradient(135deg,#1c6dd0,#5ad0ff)";
+const STORAGE_KEY_DATASETS = "home_datasets_v1";
+const STORAGE_KEY_NEWS = "home_news_v1";
+
+const STATIC_TUTORIAL_HIGHLIGHTS = [
+  {
+    tag: "GEE 专题",
+    title: "Google Earth Engine 遥感分析教程",
+    meta: "进入 GEE 分类",
+    tone: "green",
+    url: "/pages/tutorial-center/index?cat=GEE"
+  },
+  {
+    tag: "R 专题",
+    title: "R 语言空间分析与可视化教程",
+    meta: "进入 R 分类",
+    tone: "blue",
+    url: "/pages/tutorial-center/index?cat=R"
+  }
+];
 
 function normalizeNewsResult(result) {
   const payload = result && result.data;
@@ -48,6 +68,14 @@ function normalizeDatasetsResult(result) {
     : result;
   if (Array.isArray(payload)) return payload;
   if (payload && Array.isArray(payload.datasets)) return payload.datasets;
+  if (payload && Array.isArray(payload.list)) return payload.list;
+  return [];
+}
+
+function normalizeTutorialsResult(result) {
+  const payload = result && result.data;
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.tutorials)) return payload.tutorials;
   if (payload && Array.isArray(payload.list)) return payload.list;
   return [];
 }
@@ -98,7 +126,9 @@ function adaptDatasetItem(item, index) {
 }
 
 function adaptDatasetList(list) {
-  return (list || []).map((item, index) => adaptDatasetItem(item || {}, index));
+  return (list || [])
+    .filter((item) => !isCodeShare(item))
+    .map((item, index) => adaptDatasetItem(item || {}, index));
 }
 
 function parseDateValue(value) {
@@ -109,20 +139,13 @@ function parseDateValue(value) {
 
 function getDatasetSortValue(item) {
   const dateFields = [
-    item.updatedAt,
-    item.updateTime,
-    item.createdAt,
-    item.createTime,
-    item.publishAt,
-    item.publishTime,
-    item.date
+    item.updatedAt, item.updateTime, item.createdAt,
+    item.createTime, item.publishAt, item.publishTime, item.date
   ];
-
   for (let index = 0; index < dateFields.length; index += 1) {
     const time = parseDateValue(dateFields[index]);
     if (time) return time;
   }
-
   return Number(item.id) || 0;
 }
 
@@ -155,6 +178,26 @@ function buildResourceHighlights(list) {
     }));
 }
 
+function buildTutorialHighlights(articles) {
+  const catMap = {};
+  const tones = CARD_TONES;
+  (articles || []).forEach((a) => {
+    const cat = a.category || "其他";
+    if (!catMap[cat]) catMap[cat] = a;
+  });
+  const entries = Object.entries(catMap).slice(0, 2);
+  if (!entries.length) return null;
+  return entries.map(([cat, first], i) => ({
+    tag: `${cat} 专题`,
+    title: first.title || `${cat}教程合集`,
+    meta: `进入 ${cat} 分类`,
+    tone: tones[i % tones.length],
+    cover: first.cover || first.thumbnail || first.image || "",
+    coverIsImage: isImageThumbnail(first.cover || first.thumbnail || first.image || ""),
+    url: `/pages/tutorial-center/index?cat=${encodeURIComponent(cat)}`
+  }));
+}
+
 Page({
   data: {
     newsList: [],
@@ -162,31 +205,20 @@ Page({
     sideNews: [],
     profileName: "微信用户",
     resourceHighlights: [],
-    tutorialHighlights: [
-      {
-        tag: "GEE 专题",
-        title: "Google Earth Engine 遥感分析教程",
-        meta: "进入 GEE 分类",
-        tone: "green",
-        url: "/pages/tutorial-center/index?cat=GEE"
-      },
-      {
-        tag: "R 专题",
-        title: "R 语言空间分析与可视化教程",
-        meta: "进入 R 分类",
-        tone: "blue",
-        url: "/pages/tutorial-center/index?cat=R"
-      }
-    ]
+    tutorialHighlights: STATIC_TUTORIAL_HIGHLIGHTS
   },
 
   onLoad() {
     this.fetchNews();
     this.loadProfileInfo();
     this.loadDatasetHighlights();
+    this.loadTutorialHighlights();
   },
 
   onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 0 });
+    }
     this.loadProfileInfo({ preferCache: true });
     if (this.shouldRefreshDatasets()) {
       this.loadDatasetHighlights();
@@ -199,7 +231,8 @@ Page({
     Promise.allSettled([
       this.fetchNews(),
       this.loadProfileInfo(),
-      this.loadDatasetHighlights(true)
+      this.loadDatasetHighlights(true),
+      this.loadTutorialHighlights(true)
     ]).finally(() => wx.stopPullDownRefresh());
   },
 
@@ -229,7 +262,6 @@ Page({
       this.applyProfileSummary(cached);
       if (preferCache) return Promise.resolve(cached);
     }
-
     return fetchUserSummary({ maxAgeMs: preferCache ? 60 * 1000 : 0 })
       .then((summary) => {
         this.applyProfileSummary(summary);
@@ -250,40 +282,58 @@ Page({
       return Promise.resolve(app.globalData.datasets);
     }
 
-    return new Promise((resolve) => {
+    if (!forceRefresh) {
+      try {
+        const stored = wx.getStorageSync(STORAGE_KEY_DATASETS);
+        if (stored && stored.list && stored.list.length) {
+          this.setData({ resourceHighlights: buildResourceHighlights(stored.list) });
+        }
+      } catch (_) {}
+    }
+
+    const pending = !forceRefresh && app.globalData._datasetsPromise;
+    if (pending) app.globalData._datasetsPromise = null;
+
+    const fetchPromise = pending || new Promise((resolve, reject) => {
       wx.cloud.callFunction({
         name: "contentjson",
-        data: { type: "datasets", forceRefresh: true },
-        success: (res) => {
-          const result = res.result || {};
-          if (typeof result.code === "number" && result.code !== 0) {
-            console.error("contentjson datasets returned error", result);
-            this.useDatasetFallback();
-            resolve([]);
-            return;
-          }
-
-          const list = adaptDatasetList(normalizeDatasetsResult(result));
-          resolveItemsFileFields(list, ["thumbnail"]).then((resolvedList) => {
-            if (resolvedList.length) {
-              app.globalData.datasets = resolvedList;
-              app.globalData.datasetsUpdatedAt = Date.now();
-              this.setData({ resourceHighlights: buildResourceHighlights(resolvedList) });
-              resolve(resolvedList);
-              return;
-            }
-
-            this.useDatasetFallback();
-            resolve([]);
-          });
-        },
-        fail: (err) => {
-          console.error("load datasets failed", err);
-          this.useDatasetFallback();
-          resolve([]);
-        }
+        data: { type: "datasets", forceRefresh: Boolean(forceRefresh) },
+        success: (res) => resolve(res.result || {}),
+        fail: reject
       });
     });
+
+    return fetchPromise
+      .then((result) => {
+        if (typeof result.code === "number" && result.code !== 0) {
+          console.error("contentjson datasets returned error", result);
+          this.useDatasetFallback();
+          return [];
+        }
+        const list = adaptDatasetList(normalizeDatasetsResult(result));
+        const listForCache = list.map((item) => {
+          const isTemp = /^https?:\/\//.test(item.thumbnail || "");
+          return isTemp
+            ? { ...item, thumbnail: "", thumbnailIsImage: false, thumbnailGradient: item.thumbnailGradient || DEFAULT_THUMBNAIL }
+            : item;
+        });
+        try { wx.setStorage({ key: STORAGE_KEY_DATASETS, data: { list: listForCache } }); } catch (_) {}
+        return resolveItemsFileFields(list, ["thumbnail"]).then((resolvedList) => {
+          if (!resolvedList.length) {
+            this.useDatasetFallback();
+            return [];
+          }
+          app.globalData.datasets = resolvedList;
+          app.globalData.datasetsUpdatedAt = Date.now();
+          this.setData({ resourceHighlights: buildResourceHighlights(resolvedList) });
+          return resolvedList;
+        });
+      })
+      .catch((err) => {
+        console.error("load datasets failed", err);
+        this.useDatasetFallback();
+        return [];
+      });
   },
 
   useDatasetFallback() {
@@ -293,45 +343,84 @@ Page({
     this.setData({ resourceHighlights: buildResourceHighlights(fallback) });
   },
 
+  loadTutorialHighlights(forceRefresh = false) {
+    const pending = !forceRefresh && app.globalData._tutorialsPromise;
+    if (pending) app.globalData._tutorialsPromise = null;
+
+    const fetchPromise = pending || new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: "contentjson",
+        data: { type: "tutorials" },
+        success: (res) => resolve(res.result || {}),
+        fail: reject
+      });
+    });
+
+    return fetchPromise
+      .then((result) => {
+        const list = normalizeTutorialsResult(result);
+        return resolveItemsFileFields(list, ["cover", "thumbnail", "image"]).then((resolvedList) => {
+          const highlights = buildTutorialHighlights(resolvedList);
+          if (highlights && highlights.length) {
+            this.setData({ tutorialHighlights: highlights });
+          }
+        });
+      })
+      .catch((err) => {
+        console.error("load tutorial highlights failed", err);
+      });
+  },
+
   fetchNews() {
-    return new Promise((resolve) => {
+    try {
+      const stored = wx.getStorageSync(STORAGE_KEY_NEWS);
+      if (stored && stored.list && stored.list.length) {
+        const cached = sortNewsList(stored.list).slice(0, 3);
+        this.setData({ newsList: cached, leadNews: cached[0] || null, sideNews: cached.slice(1, 3) });
+      }
+    } catch (_) {}
+
+    const pending = app.globalData._newsPromise;
+    if (pending) app.globalData._newsPromise = null;
+
+    const fetchPromise = pending || new Promise((resolve, reject) => {
       wx.cloud.callFunction({
         name: "contentjson",
         data: { type: "news" },
-        success: (res) => {
-          const newsList = sortNewsList(decorateNewsList(normalizeNewsResult(res.result))).slice(0, 3);
-          this.setData({
-            newsList,
-            leadNews: newsList[0] || null,
-            sideNews: newsList.slice(1, 3)
-          });
-        },
-        fail: (err) => {
-          console.error("load news failed", err);
-        },
-        complete: () => resolve()
+        success: (res) => resolve(res.result || {}),
+        fail: reject
       });
     });
+
+    return fetchPromise
+      .then((result) => {
+        const decorated = decorateNewsList(normalizeNewsResult(result));
+        const newsList = sortNewsList(decorated).slice(0, 3);
+        this.setData({ newsList, leadNews: newsList[0] || null, sideNews: newsList.slice(1, 3) });
+        try { wx.setStorage({ key: STORAGE_KEY_NEWS, data: { list: decorated } }); } catch (_) {}
+      })
+      .catch((err) => {
+        console.error("load news failed", err);
+      });
   },
 
-  openMyPage() {
-    wx.navigateTo({ url: "/pages/my/index" });
+  goMyTab() {
+    wx.switchTab({ url: "/pages/my/index" });
   },
 
-  openSearchPanel() {
-    wx.showActionSheet({
-      itemList: ["数据资源中心", "教程中心", "技术服务"],
-      success: (res) => {
-        const actions = [
-          "/pages/data-list/index",
-          "/pages/tutorial-center/index",
-          "/packages/services/index"
-        ];
-        const target = actions[res.tapIndex];
-        if (!target) return;
-        wx.navigateTo({ url: target });
-      }
-    });
+  goTab(e) {
+    const url = e.currentTarget.dataset.url;
+    if (!url) return;
+    wx.switchTab({ url });
+  },
+
+  goPage(e) {
+    const url = e.currentTarget.dataset.url;
+    if (url) wx.navigateTo({ url });
+  },
+
+  goFeedbackPage() {
+    wx.navigateTo({ url: "/pages/feedback/index" });
   },
 
   openDatasetCard(e) {
@@ -389,16 +478,5 @@ Page({
         });
       }
     });
-  },
-
-  goPage(e) {
-    const url = e.currentTarget.dataset.url;
-    if (url) wx.navigateTo({ url });
-  },
-
-  switchMainTab(e) {
-    const url = e.currentTarget.dataset.url;
-    if (!url || `/${this.route}` === url) return;
-    wx.reLaunch({ url });
   }
 });

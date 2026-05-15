@@ -1,4 +1,9 @@
-const { fetchAdminProfile, listAdminFeedback, replyAdminFeedback } = require("../../utils/admin-service");
+const {
+  fetchAdminProfile,
+  listAdminFeedback,
+  replyAdminFeedback,
+  deleteAdminFeedback
+} = require("../../utils/admin-service");
 
 function formatDate(value) {
   if (!value) return "";
@@ -47,7 +52,8 @@ Page({
     filteredList: [],
     editingId: "",
     replyDraft: "",
-    savingId: ""
+    savingId: "",
+    deletingId: ""
   },
 
   onLoad() {
@@ -144,5 +150,31 @@ Page({
       .finally(() => {
         this.setData({ savingId: "", editingId: "", replyDraft: "" });
       });
+  },
+
+  onDelete(e) {
+    const docId = e.currentTarget.dataset.id;
+    if (!docId || this.data.deletingId) return;
+
+    wx.showModal({
+      title: "删除反馈",
+      content: "确认删除这条用户反馈吗？删除后不可恢复。",
+      success: (res) => {
+        if (!res.confirm) return;
+        this.setData({ deletingId: docId });
+        deleteAdminFeedback(docId)
+          .then(() => {
+            wx.showToast({ title: "已删除", icon: "none" });
+            return this.loadList();
+          })
+          .catch((err) => {
+            console.error("delete admin feedback failed", err);
+            wx.showToast({ title: "删除失败", icon: "none" });
+          })
+          .finally(() => {
+            this.setData({ deletingId: "" });
+          });
+      }
+    });
   }
 });

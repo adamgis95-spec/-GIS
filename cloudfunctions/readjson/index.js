@@ -17,8 +17,19 @@ const DATASETS_COLLECTION = "datasets";
 const memoryCache = new Map();
 
 function isMissingCollectionError(err) {
-  const message = err && err.message ? err.message : "";
-  return message.includes("does not exist") || message.includes("Collection");
+  if (!err) return false;
+  const parts = [err.message, err.errMsg, err.code, err.errCode]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return parts.includes("does not exist")
+    || parts.includes("doesn't exist")
+    || parts.includes("not exist")
+    || parts.includes("not found")
+    || parts.includes("collection not")
+    || parts.includes("集合不存在")
+    || parts.includes("collection_not_exist")
+    || parts.includes("-502005");
 }
 
 function stripBomFromBuffer(buf) {

@@ -46,6 +46,9 @@
           <button class="reply-btn" data-id="{{item._id}}" bindtap="saveReply" loading="{{savingId === item._id}}">
             {{item.adminReply ? '更新回复' : '发送回复'}}
           </button>
+          <button class="delete-btn" data-id="{{item._id}}" bindtap="onDelete" loading="{{deletingId === item._id}}">
+            删除反馈
+          </button>
         </view>
       </view>
     </block>

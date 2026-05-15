@@ -1,0 +1,38 @@
+<view class="page">
+  <view class="shell loading-wrap" wx:if="{{loading}}">
+    <view class="spinner"></view>
+    <view class="loading-text">代码加载中...</view>
+  </view>
+
+  <view class="shell detail-wrap" wx:elif="{{item}}">
+    <view class="detail-hero" style="background: {{item.thumbnailGradient}};">
+      <image wx:if="{{item.thumbnailIsImage}}" class="detail-hero__image" src="{{item.thumbnail}}" mode="aspectFill"></image>
+      <view class="detail-hero__overlay"></view>
+      <view class="detail-hero__content">
+        <view class="detail-hero__kicker">{{item.category || '代码分享'}}</view>
+        <view class="detail-hero__title">{{item.name}}</view>
+      </view>
+    </view>
+
+    <view class="tag-row" wx:if="{{item.tags.length}}">
+      <block wx:for="{{item.tags}}" wx:key="*this">
+        <view class="tag">{{item}}</view>
+      </block>
+    </view>
+
+    <view class="section">
+      <view class="section-title">代码简介</view>
+      <view class="section-text">{{item.desc || '暂无简介'}}</view>
+    </view>
+
+    <view class="detail-actions">
+      <button class="detail-actions__btn detail-actions__btn--primary" bindtap="download" disabled="{{!item.downloadUrl}}">获取代码</button>
+      <button class="detail-actions__btn" bindtap="openDoc" disabled="{{!item.docUrl}}">查看说明</button>
+    </view>
+  </view>
+
+  <view class="shell error-wrap" wx:else>
+    <view class="error-wrap__title">没有找到这条代码</view>
+    <view class="error-wrap__desc">它可能已下架，或当前链接不是代码资源。</view>
+  </view>
+</view>

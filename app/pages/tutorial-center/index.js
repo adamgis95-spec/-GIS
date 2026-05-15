@@ -15,6 +15,8 @@ Page({
     query: "",
     articles: [],
     filtered: [],
+    featuredTutorial: null,
+    listTutorials: [],
     loading: true
   },
 
@@ -37,6 +39,12 @@ Page({
       this.setData({ activeCat: cat });
     }
     this.fetchArticles();
+  },
+
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 2 });
+    }
   },
 
   onPullDownRefresh() {
@@ -89,7 +97,11 @@ Page({
       return matchCat && matchQ;
     });
 
-    this.setData({ filtered: list });
+    this.setData({
+      filtered: list,
+      featuredTutorial: list[0] || null,
+      listTutorials: list.slice(1)
+    });
   },
 
   onTab(e) {
@@ -103,7 +115,7 @@ Page({
   },
 
   openMyPage() {
-    wx.navigateTo({ url: "/pages/my/index" });
+    wx.switchTab({ url: "/pages/my/index" });
   },
 
   openArticle(e) {
@@ -135,6 +147,6 @@ Page({
   switchMainTab(e) {
     const url = e.currentTarget.dataset.url;
     if (!url || `/${this.route}` === url) return;
-    wx.reLaunch({ url });
+    wx.switchTab({ url });
   }
 });

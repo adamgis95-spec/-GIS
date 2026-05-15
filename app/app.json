@@ -1,11 +1,16 @@
 {
   "pages": [
     "pages/home-page/index",
-    "pages/data-hub/index",
     "pages/data-list/index",
-    "pages/data-detail/index",
+    "pages/tutorial-center/index",
+    "pages/code/index",
+    "pages/code-detail/index",
     "pages/my/index",
+    "pages/services/index",
+    "pages/data-hub/index",
+    "pages/data-detail/index",
     "pages/my-favorites/index",
+    "pages/my-feedback/index",
     "pages/admin/index",
     "pages/admin-feedbacks/index",
     "pages/admin-datasets/index",
@@ -14,15 +19,26 @@
     "pages/admin-news-edit/index",
     "pages/admin-tutorials/index",
     "pages/admin-tutorial-edit/index",
+    "pages/admin-users/index",
+    "pages/admin-codes/index",
+    "pages/admin-code-edit/index",
     "pages/feedback/index",
     "pages/contact-page/index",
-    "pages/tutorial-center/index",
     "pages/webview/index"
   ],
   "subpackages": [
-    { "root": "packages/services", "pages": ["index"] },
     { "root": "packages/about", "pages": ["index"] }
   ],
+  "tabBar": {
+    "custom": true,
+    "list": [
+      { "pagePath": "pages/home-page/index", "text": "首页" },
+      { "pagePath": "pages/data-list/index", "text": "数据" },
+      { "pagePath": "pages/tutorial-center/index", "text": "教程" },
+      { "pagePath": "pages/code/index", "text": "代码" },
+      { "pagePath": "pages/my/index", "text": "我的" }
+    ]
+  },
   "window": {
     "navigationBarTitleText": "梧桐GIS",
     "navigationBarBackgroundColor": "#f8f9fa",

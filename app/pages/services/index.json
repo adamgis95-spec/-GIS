@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "技术服务",
+  "usingComponents": {
+    "topbar": "/components/topbar/index"
+  }
+}

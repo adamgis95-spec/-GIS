@@ -91,18 +91,30 @@ async function deleteAdminContent(contentType, docId) {
   return ensureOk(result, "delete content failed");
 }
 
-async function importAllContentFromStorage() {
-  const result = await callCloud("admin", {
-    action: "importAllContentFromStorage"
-  });
-  return ensureOk(result, "import content failed");
-}
-
 async function listAdminFeedback() {
   const result = await callCloud("admin", {
     action: "listFeedback"
   });
   return ensureOk(result, "load feedback failed");
+}
+
+async function listAdminUsers(keyword = "") {
+  const result = await callCloud("admin", {
+    action: "listUsers",
+    keyword
+  });
+  return ensureOk(result, "load users failed");
+}
+
+async function setAdminUser(openid, active) {
+  const result = await callCloud("admin", {
+    action: "setUserAdmin",
+    payload: {
+      openid,
+      active
+    }
+  });
+  return ensureOk(result, "set admin failed");
 }
 
 async function replyAdminFeedback(docId, reply) {
@@ -116,6 +128,16 @@ async function replyAdminFeedback(docId, reply) {
   return ensureOk(result, "reply feedback failed");
 }
 
+async function deleteAdminFeedback(docId) {
+  const result = await callCloud("admin", {
+    action: "deleteFeedback",
+    payload: {
+      docId
+    }
+  });
+  return ensureOk(result, "delete feedback failed");
+}
+
 module.exports = {
   fetchAdminProfile,
   getCachedAdminProfile,
@@ -123,7 +145,9 @@ module.exports = {
   getAdminContent,
   saveAdminContent,
   deleteAdminContent,
-  importAllContentFromStorage,
   listAdminFeedback,
-  replyAdminFeedback
+  listAdminUsers,
+  setAdminUser,
+  replyAdminFeedback,
+  deleteAdminFeedback
 };

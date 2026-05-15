@@ -1,0 +1,14 @@
+<view class="bottom-nav">
+  <block wx:for="{{list}}" wx:key="page">
+    <view
+      class="bottom-nav__item {{selected === index ? 'bottom-nav__item--active' : ''}}"
+      data-index="{{index}}"
+      bindtap="switchTab"
+    >
+      <view class="bottom-nav__icon">
+        <image class="bottom-nav__icon-image" src="{{item.icon}}" mode="aspectFit"></image>
+      </view>
+      <text class="bottom-nav__label">{{item.text}}</text>
+    </view>
+  </block>
+</view>

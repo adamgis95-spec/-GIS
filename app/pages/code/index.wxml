@@ -1,0 +1,55 @@
+<view class="page with-bottom-nav">
+  <view class="shell list-search-wrap">
+    <view class="list-search">
+      <view class="list-search__icon">搜</view>
+      <input
+        class="list-search__input"
+        placeholder="搜索代码、脚本或工具..."
+        placeholder-class="list-search__placeholder"
+        value="{{searchQuery}}"
+        bindinput="onSearchInput"
+      />
+      <view class="list-search__clear" wx:if="{{searchQuery.length > 0}}" bindtap="onClearSearch">清空</view>
+    </view>
+  </view>
+
+  <view class="shell loading-wrap" wx:if="{{loading}}">
+    <view class="spinner"></view>
+    <view class="loading-text">资源加载中...</view>
+  </view>
+
+  <view class="shell code-layout" wx:else>
+    <block wx:if="{{filtered.length > 0}}">
+      <view class="featured-resource" data-id="{{featuredItem.id}}" bindtap="goDetail" wx:if="{{featuredItem}}">
+        <view class="featured-resource__media" style="background: {{featuredItem.thumbnailGradient}};"></view>
+        <image wx:if="{{featuredItem.thumbnailIsImage}}" class="featured-resource__image" src="{{featuredItem.thumbnail}}" mode="aspectFill"></image>
+        <view class="featured-resource__overlay"></view>
+        <view class="featured-resource__content">
+          <view class="featured-resource__title">{{featuredItem.name}}</view>
+          <view class="featured-resource__desc">{{featuredItem.summary}}</view>
+          <view class="featured-resource__button">查看详情</view>
+        </view>
+      </view>
+
+      <view class="code-list">
+        <block wx:for="{{listItems}}" wx:key="id">
+          <view class="code-item editorial-card" data-id="{{item.id}}" bindtap="goDetail">
+            <view class="code-item__thumb" style="background: {{item.thumbnailGradient}};">
+              <image wx:if="{{item.thumbnailIsImage}}" class="code-item__thumb-image" src="{{item.thumbnail}}" mode="aspectFill"></image>
+            </view>
+            <view class="code-item__body">
+              <view class="code-item__title">{{item.name}}</view>
+              <view class="code-item__desc">{{item.summary}}</view>
+              <view class="code-item__tag" wx:if="{{item.tags[0]}}">{{item.tags[0]}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <view class="empty-state editorial-card" wx:if="{{filtered.length === 0}}">
+      <view class="empty-state__title">{{searchQuery ? '没有找到相关代码' : '暂无代码资源'}}</view>
+      <view class="empty-state__desc">后续会持续补充 Python、GEE、R 等脚本。</view>
+    </view>
+  </view>
+</view>

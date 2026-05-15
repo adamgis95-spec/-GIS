@@ -86,10 +86,10 @@ Page({
   },
 
   goBack() {
-    wx.navigateBack({ fail: () => wx.reLaunch({ url: "/pages/my/index" }) });
+    wx.navigateBack({ fail: () => wx.switchTab({ url: "/pages/my/index" }) });
   },
 
   goMyPage() {
-    wx.reLaunch({ url: "/pages/my/index" });
+    wx.switchTab({ url: "/pages/my/index" });
   }
 });

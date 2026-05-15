@@ -47,7 +47,7 @@ const CATEGORY_LIST = [
   {
     key: "代码工坊",
     desc: "Python & R 数据分析脚本库 / 可视化模板",
-    url: buildCatUrl("代码分享"),
+    url: "/pages/code/index",
     styleClass: "card-dark",
     iconText: "</>",
     isWide: true
@@ -69,6 +69,11 @@ Page({
 
   goBlock(e) {
     const url = e.currentTarget.dataset.url;
-    if (url) wx.navigateTo({ url });
+    if (!url) return;
+    if (url.startsWith("/pages/code/")) {
+      wx.switchTab({ url });
+      return;
+    }
+    wx.navigateTo({ url });
   }
 });

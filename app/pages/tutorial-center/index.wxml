@@ -1,23 +1,5 @@
 <view class="page with-bottom-nav">
-  <view class="topbar">
-    <view class="topbar__inner">
-      <view class="topbar__left">
-        <view class="topbar__menu">
-          <view></view>
-          <view></view>
-          <view></view>
-        </view>
-        <view class="topbar__brand">Wutong GIS</view>
-      </view>
-      <view class="topbar__avatar" bindtap="openMyPage">
-        <image class="topbar__avatar-image" src="/assets/newpic.jpg" mode="aspectFill"></image>
-      </view>
-    </view>
-  </view>
-
   <view class="shell tutorial-hero">
-    <view class="section-title">教程中心</view>
-    <view class="section-desc">探索地理信息系统的学习路径，从基础操作到专题分析。</view>
     <view class="tutorial-search">
       <view class="tutorial-search__icon">搜</view>
       <input
@@ -47,39 +29,23 @@
 
   <view class="shell tutorial-layout" wx:else>
     <block wx:if="{{filtered.length > 0}}">
-      <block wx:for="{{filtered}}" wx:key="id">
-        <view wx:if="{{index === 0}}" class="tutorial-featured" bindtap="openArticle" data-url="{{item.url}}">
-          <image class="tutorial-featured__image" src="{{item.cover}}" mode="aspectFill"></image>
-          <view class="tutorial-featured__body">
-            <view class="tutorial-featured__meta">WeChat · {{item.category || '教程'}}</view>
-            <view class="tutorial-featured__title">{{item.title}}</view>
-          </view>
+      <view wx:if="{{featuredTutorial}}" class="tutorial-featured" bindtap="openArticle" data-url="{{featuredTutorial.url}}">
+        <image class="tutorial-featured__image" src="{{featuredTutorial.cover}}" mode="aspectFill"></image>
+        <view class="tutorial-featured__body">
+          <view class="tutorial-featured__meta">WeChat · {{featuredTutorial.category || '教程'}}</view>
+          <view class="tutorial-featured__title">{{featuredTutorial.title}}</view>
         </view>
-      </block>
-
-      <view class="tutorial-grid">
-        <block wx:for="{{filtered}}" wx:key="id">
-          <view wx:if="{{index > 0 && index < 3}}" class="tutorial-grid-card" bindtap="openArticle" data-url="{{item.url}}">
-            <view class="tutorial-grid-card__top">
-              <view class="tutorial-grid-card__icon tutorial-grid-card__icon--{{index}}"></view>
-              <view class="tutorial-grid-card__time">{{item.date || '近期更新'}}</view>
-            </view>
-            <view class="tutorial-grid-card__title">{{item.title}}</view>
-            <view class="tutorial-grid-card__desc">{{item.desc}}</view>
-          </view>
-        </block>
       </view>
 
-      <view class="tutorial-wide-list">
-        <block wx:for="{{filtered}}" wx:key="id">
-          <view wx:if="{{index >= 3}}" class="tutorial-wide" bindtap="openArticle" data-url="{{item.url}}">
+      <view class="tutorial-wide-list" wx:if="{{listTutorials.length}}">
+        <block wx:for="{{listTutorials}}" wx:key="id">
+          <view class="tutorial-wide" bindtap="openArticle" data-url="{{item.url}}">
             <image class="tutorial-wide__thumb" src="{{item.cover}}" mode="aspectFill"></image>
             <view class="tutorial-wide__body">
               <view class="tutorial-wide__kicker">{{item.category || '教程'}}</view>
               <view class="tutorial-wide__title">{{item.title}}</view>
               <view class="tutorial-wide__meta">阅读 {{item.views || 0}}</view>
             </view>
-            <view class="tutorial-wide__save">藏</view>
           </view>
         </block>
       </view>
@@ -88,29 +54,6 @@
     <view class="empty-state editorial-card" wx:if="{{filtered.length === 0}}">
       <view class="empty-state__title">没有找到相关教程</view>
       <view class="empty-state__desc">试试换个分类或关键词。</view>
-    </view>
-  </view>
-
-  <view class="bottom-nav">
-    <view class="bottom-nav__item" data-url="/pages/home-page/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-home.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">首页</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/data-list/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-data.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">数据</text>
-    </view>
-    <view class="bottom-nav__item bottom-nav__item--active" data-url="/pages/tutorial-center/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-school.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">教程</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/packages/services/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-service.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">服务</text>
-    </view>
-    <view class="bottom-nav__item" data-url="/pages/my/index" bindtap="switchMainTab">
-      <view class="bottom-nav__icon"><image class="bottom-nav__icon-image" src="/assets/nav-person.svg" mode="aspectFit"></image></view>
-      <text class="bottom-nav__label">我的</text>
     </view>
   </view>
 </view>

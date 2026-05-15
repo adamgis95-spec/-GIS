@@ -1,0 +1,49 @@
+<view class="page">
+  <view class="shell feedback-layout">
+    <view class="records-head records-head--top">
+      <view class="section-title-small">我的反馈记录</view>
+      <view class="records-refresh" bindtap="refreshList">刷新</view>
+    </view>
+
+    <view class="feedback-filter">
+      <view class="feedback-filter__chip {{filter === 'all' ? 'feedback-filter__chip--active' : ''}}" data-filter="all" bindtap="onFilter">全部</view>
+      <view class="feedback-filter__chip {{filter === 'replied' ? 'feedback-filter__chip--active' : ''}}" data-filter="replied" bindtap="onFilter">已回复</view>
+      <view class="feedback-filter__chip {{filter === 'pending' ? 'feedback-filter__chip--active' : ''}}" data-filter="pending" bindtap="onFilter">待回复</view>
+    </view>
+
+    <view class="records-loading" wx:if="{{loadingList}}">
+      <view class="spinner"></view>
+      <view class="loading-text">正在加载反馈记录...</view>
+    </view>
+
+    <view class="records-list" wx:else>
+      <block wx:for="{{filteredList}}" wx:key="_id">
+        <view class="record-card editorial-card">
+          <view class="record-head">
+            <view class="editorial-chip">{{item.typeLabel}}</view>
+            <view class="record-status {{item.statusClass}}">{{item.statusLabel}}</view>
+          </view>
+          <view class="record-content">{{item.content}}</view>
+          <view class="record-date">{{item.displayDate}}</view>
+          <view class="record-actions">
+            <view class="record-delete" data-id="{{item._id}}" bindtap="onDelete">
+              {{deletingId === item._id ? '删除中...' : '删除'}}
+            </view>
+          </view>
+
+          <view class="reply-box {{item.adminReply ? 'reply-box--filled' : ''}}">
+            <view class="reply-box__title">管理员回复</view>
+            <view class="reply-box__text">{{item.adminReply || '暂未回复，你提交后可以回到这里查看处理结果。'}}</view>
+            <view class="reply-box__meta" wx:if="{{item.replyDate}}">{{item.replyDate}}</view>
+          </view>
+        </view>
+      </block>
+
+      <view class="empty-state editorial-card" wx:if="{{filteredList.length === 0}}">
+        <view class="empty-state__title">{{feedbackList.length === 0 ? '还没有反馈记录' : '当前筛选下没有反馈'}}</view>
+        <view class="empty-state__desc">提交资源需求后，管理员回复会显示在这里。</view>
+        <view class="empty-state__button" bindtap="goFeedbackPage">提交反馈</view>
+      </view>
+    </view>
+  </view>
+</view>

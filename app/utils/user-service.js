@@ -209,6 +209,18 @@ async function listFeedback() {
   return (result.data && result.data.list) || [];
 }
 
+async function deleteFeedback(docId) {
+  const result = await callCloud("feedback", {
+    action: "delete",
+    docId
+  });
+  if (!result || result.code !== 0) {
+    throw new Error((result && result.message) || "delete feedback failed");
+  }
+  cacheUserSummary(result.data && result.data.summary);
+  return result.data || {};
+}
+
 module.exports = {
   fetchUserSummary,
   getCachedUserSummary,
@@ -217,5 +229,6 @@ module.exports = {
   getFavoriteStatus,
   toggleFavorite,
   submitFeedback,
-  listFeedback
+  listFeedback,
+  deleteFeedback
 };

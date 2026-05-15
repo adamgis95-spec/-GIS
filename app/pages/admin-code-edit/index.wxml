@@ -1,0 +1,66 @@
+<view class="page" wx:if="{{!checking}}">
+  <view class="panel">
+    <view class="field">
+      <view class="label">标题</view>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="onFieldInput" placeholder="请输入代码标题" />
+    </view>
+
+    <view class="field">
+      <view class="label">编程语言</view>
+      <picker range="{{languages}}" value="{{languageIndex}}" bindchange="onLanguageChange">
+        <view class="picker">{{form.category}}</view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <view class="label">标签</view>
+      <input class="input" value="{{form.tagsText}}" data-field="tagsText" bindinput="onFieldInput" placeholder="多个标签用中文逗号分隔" />
+    </view>
+
+    <view class="field">
+      <view class="label">简介</view>
+      <textarea class="textarea" value="{{form.desc}}" data-field="desc" bindinput="onFieldInput" placeholder="请输入代码简介"></textarea>
+    </view>
+
+    <view class="field">
+      <view class="label">封面图片</view>
+      <view class="image-panel">
+        <view class="image-preview" wx:if="{{thumbnailPreview}}">
+          <image class="image-preview__img" src="{{thumbnailPreview}}" mode="aspectFill"></image>
+          <view class="image-preview__actions">
+            <view class="image-action" bindtap="onChooseImage">{{uploadingImage ? '上传中...' : '更换图片'}}</view>
+            <view class="image-action image-action--ghost" bindtap="onClearImage">移除</view>
+          </view>
+        </view>
+        <view class="image-empty" wx:else bindtap="onChooseImage">
+          <view class="image-empty__icon">图</view>
+          <view class="image-empty__title">{{uploadingImage ? '正在上传图片...' : '从手机相册选择封面'}}</view>
+          <view class="image-empty__desc">上传后，代码列表卡片和详情页都会优先展示这张图片。</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="field">
+      <view class="label">文章链接</view>
+      <input class="input" value="{{form.docUrl}}" data-field="docUrl" bindinput="onFieldInput" placeholder="公众号文章或教程地址" />
+    </view>
+
+    <view class="field">
+      <view class="label">代码获取链接</view>
+      <input class="input" value="{{form.downloadUrl}}" data-field="downloadUrl" bindinput="onFieldInput" placeholder="GitHub、网盘或下载地址" />
+    </view>
+
+    <view class="field two-col">
+      <view class="half">
+        <view class="label">排序</view>
+        <input class="input" type="number" value="{{form.sort}}" data-field="sort" bindinput="onFieldInput" placeholder="默认自动" />
+      </view>
+      <view class="half switch-wrap">
+        <view class="label">发布状态</view>
+        <switch checked="{{form.status === 'published'}}" bindchange="onStatusChange" color="#112A46" />
+      </view>
+    </view>
+  </view>
+
+  <view class="submit" bindtap="onSubmit">{{saving ? '保存中...' : '保存代码'}}</view>
+</view>
