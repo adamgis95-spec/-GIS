@@ -1,0 +1,254 @@
+<view class="journey {{step===10?'night':''}} {{hidden || modal || !playing?'hold':''}} {{people[0].name.length>3 || people[1].name.length>3?'wide':''}}" bindtap="tapPage" data-step="{{step}}">
+  <image src="{{images[scene] || '/assets/geolove.jpg'}}" class="paper" mode="{{images[scene]?'scaleToFill':'aspectFill'}}" />
+  <view class="wash {{step===0?'clear':''}}"></view>
+  <view class="mast" catchtap="noop">
+    <button class="plain brand" bindtap="home" aria-label="返回选城"><view class="mount"><view></view></view> 双城地理报告</button>
+    <text class="date">{{dateText}}</text>
+    <button wx:if="{{(step>0 && step<11) || cardNext}}" class="plain playback" catchtap="togglePlay" aria-label="{{playing?'暂停播放':'继续自动播放'}}">
+      <view class="{{playing?'pause-mark':'play-mark'}}"></view>{{playing?'暂停':'继续'}}
+    </button>
+    <button class="plain about" bindtap="openSheet" data-sheet="about" aria-label="关于报告">ⓘ</button>
+  </view>
+  <view wx:if="{{step===0}}" class="screen cover">
+    <view class="headline">隔着山河<view class="seal">双城</view></view>
+    <view class="lead">我们之间，隔着多少座山河？</view>
+    <view class="letters">
+      <view class="string cord1"></view><view class="string cord2"></view>
+      <button class="plain stamp stamp-{{index}}" wx:for="{{people}}" wx:key="id" data-side="{{index}}" catchtap="openPicker" aria-label="{{index?'你在':'我在'}}{{item.name}}，选择城市">
+        <view class="picture">
+          <image wx:if="{{images[item.stamp]}}" src="{{images[item.stamp]}}" class="stamp-art {{item.id}}" mode="widthFix" />
+          <view wx:else class="landmark"><image class="stamp-back" mode="aspectFill" src="/assets/geolove.jpg" /><text>{{item.landmark}}</text></view>
+        </view>
+        <view class="caption {{item.name.length>3?'long-name':''}}">{{index?'你在':'我在'}} <text>{{item.name}}</text><view class="down"></view></view>
+      </button>
+      <button class="plain swap" catchtap="swap" aria-label="交换城市">⇄</button>
+    </view>
+    <button class="plain main" catchtap="next" loading="{{preparing}}" disabled="{{preparing}}"><view wx:if="{{!preparing}}" class="play-mark"></view>{{preparing?'正在展开山河':'播放我们的报告'}}</button>
+  </view>
+
+  <block wx:elif="{{step!==11}}">
+    <view class="progress" aria-label="第 {{step}} 幕，共 10 幕">
+      <view wx:for="{{indices}}" wx:key="*this" class="segment {{item<step?'past':''}}">
+        <view wx:if="{{item===step}}" class="elapsed" style="animation-duration:{{duration}}ms"></view>
+      </view>
+    </view>
+    <view wx:for="{{[step]}}" wx:for-item="sceneNumber" wx:key="*this" class="screen chapter">
+    <view class="eyebrow">{{chapter.no}}<view class="rule"></view>{{chapter.label}}</view>
+    <view class="title">{{chapter.title}}</view>
+    <block wx:if="{{step===1}}">
+      <canvas id="diagram" type="2d" class="compass" aria-label="{{info.direction}}" />
+      <view class="bearing">{{info.direction}}</view>
+    </block>
+    <block wx:elif="{{step===2}}">
+      <view class="metric">{{info.km}}<text>公里</text></view>
+      <canvas id="diagram" type="2d" class="arc" />
+      <view class="between pins"><view class="pin" wx:for="{{people}}" wx:key="id">{{item.name}}<view>{{item.lat}}</view><view>{{item.lon}}</view></view></view>
+    </block>
+    <block wx:elif="{{step===3}}">
+      <view class="metric"><text>约</text>{{info.towns.length}}<text>座城</text></view>
+      <view class="stations"><view wx:for="{{info.areas}}" wx:key="*this" class="station" style="animation-delay:{{650+index*180}}ms"><view wx:if="{{index}}" class="rule"></view>{{item}}</view></view>
+      <button class="plain link more" data-sheet="towns" catchtap="openSheet">展开全部沿线城市　→</button>
+    </block>
+    <view wx:elif="{{step===4}}" class="profile">
+      <view class="geoname">{{probe.place}}</view>
+      <view class="detail">{{probe.detail}}</view>
+      <view class="plot" catchtap="noop">
+        <canvas id="diagram" type="2d" class="heights" bindtouchstart="drag" catchtouchmove="drag" aria-label="沿线地形" />
+        <view class="cursor" style="left:{{probe.x}}%">
+          <view wx:if="{{probe.y!==null}}" class="pip" style="top:{{probe.y}}%"></view>
+        </view>
+      </view>
+      <view class="between ends"><text>{{people[0].name}}</text><button class="plain link" catchtap="peak">回到最高采样点</button><text>{{people[1].name}}</text></view>
+    </view>
+    <block wx:elif="{{step===5}}">
+      <canvas id="diagram" type="2d" class="stream" />
+      <block wx:if="{{info.rivers.length}}">
+        <view class="rivers">
+          <button class="plain river {{river===index?'active':''}}" wx:for="{{info.rivers}}" wx:key="name" catchtap="pickRiver" data-i="{{index}}" style="animation-delay:{{550+index*90}}ms">{{item.name}}</button>
+        </view>
+        <view class="crossing">约在第 <text>{{info.rivers[river].km}}</text> 公里</view>
+        <button class="plain link more" data-pos="{{info.rivers[river].pos}}" catchtap="toTerrain">定位到地形剖面　↓</button>
+      </block>
+      <view class="empty" wx:else>沿途河流暂无记录。</view>
+    </block>
+    <block wx:elif="{{step===6}}">
+      <view class="metric"><text>各约</text>{{info.half}}<text>公里</text></view>
+      <view class="ruler">
+        <view class="geoname">{{mid.place}}</view><view class="coordinates">{{mid.coords}}</view>
+        <view class="ticks" catchtap="noop" bindtouchstart="pause"><slider value="{{mid.position}}" min="0" max="1000" step="1" block-size="20" block-color="#bc3927" backgroundColor="#c6aa7d" activeColor="#b93926" bindchanging="slide" bindchange="slide" aria-label="沿线位置" /></view>
+        <view class="between ends"><text>{{people[0].name}}</text><button class="plain link" catchtap="center">回到中点</button><text>{{people[1].name}}</text></view>
+      </view>
+    </block>
+    <block wx:elif="{{step===7}}">
+      <canvas id="diagram" type="2d" class="sundial" />
+      <view class="bearing solar">约 <text>{{info.sunMin}}</text> 分 <text>{{info.sunSec}}</text> 秒</view>
+    </block>
+    <block wx:elif="{{step===8}}">
+      <block wx:if="{{info.daylight}}">
+        <view class="metric"><text>约</text>{{info.daylight.hours}}<text>小时</text>{{info.daylight.min}}<text>分</text></view>
+        <view class="bands">
+          <view wx:for="{{info.daylight.bands}}" wx:key="name">
+            <view class="between times">{{item.name}}<text>日出 {{item.rise}}　日落 {{item.set}}</text></view>
+            <view class="band"><view class="day" style="{{item.bar}}"></view><view class="both" style="{{item.both}}"></view></view>
+          </view>
+          <view class="overlap">共同白昼　{{info.daylight.times}}</view>
+          <button class="plain link" wx:if="{{info.longest}}" catchtap="openSheet" data-sheet="year">哪一天的共同白昼最长？</button>
+        </view>
+      </block>
+      <view wx:else class="empty">日照数据暂不可用</view>
+    </block>
+    <view wx:elif="{{step===9}}" class="invitation">
+      <block wx:if="{{info.evening}}">
+        <view>{{info.evening.after}}</view><view class="day-title">{{info.evening.date}}</view>
+        <view class="evening"><view class="sun"></view><view class="reflection"></view></view>
+        <view class="clocks">{{people[0].name}} <text>{{info.evening.left}}</text><view class="rule"></view>{{people[1].name}} <text>{{info.evening.right}}</text></view>
+      </block>
+      <view wx:else class="empty">日落时刻暂不可用</view>
+    </view>
+    <block wx:elif="{{step===10}}">
+      <canvas id="diagram" class="moon" type="2d" />
+      <view class="geoname">{{info.phase}}</view>
+      <view wx:if="{{info.moonTime}}" class="moon-time">月亮同时在两地地平线上方<view>{{info.moonTime}}</view></view>
+      <view wx:else class="moon-time">今晚，两地没有共同的赏月时段</view>
+    </block>
+    <button wx:if="{{chartFailed}}" class="plain link" catchtap="drawGraph">重新绘制</button>
+    <view class="poem" wx:if="{{chapter.line || step===6}}">{{step===6?mid.line:chapter.line}}</view>
+    <view class="nav" catchtap="noop">
+      <button class="plain previous" catchtap="back" aria-label="上一幕">←</button>
+      <button class="plain main" catchtap="next">{{chapter.next}}<text class="arrow">→</text></button>
+    </view>
+    </view>
+  </block>
+
+  <view wx:else class="screen finale" catchtap="noop">
+    <view wx:if="{{cardNext && files.length && !generating && !autoSheet}}" class="card-track"><view class="elapsed" style="animation-duration:{{duration}}ms"></view></view>
+    <view class="title">下次见面，我们把世界拼在一起。</view>
+    <block wx:if="{{files.length}}">
+      <view class="duet {{split?'split':''}}">
+        <button class="plain half half-{{index}}" wx:for="{{files}}" wx:key="*this" bindtap="preview" data-i="{{index}}" aria-label="预览{{people[index].name}}壁纸">
+          <image class="wall" src="{{item}}" mode="scaleToFill" />
+          <view class="lock">18:20<view>{{people[index].name}}</view></view>
+        </button>
+        <image class="joined-art" src="{{joined}}" mode="scaleToFill" bindtap="preview" aria-label="预览完整画卷" />
+      </view>
+      <view class="modes">
+        <button class="plain {{!split?'active':''}}" bindtap="mode" data-mode="join">拼在一起</button>
+        <button class="plain {{split?'active':''}}" bindtap="mode" data-mode="split">分开看</button>
+      </view>
+      <view class="save-row"><button wx:for="{{people}}" wx:key="id" class="plain save" data-i="{{index}}" bindtap="save" disabled="{{saving}}">↓ 保存{{item.name}}</button></view>
+      <view class="save-row actions">
+        <button class="plain main" bindtap="save" data-i="both" loading="{{saving}}" disabled="{{saving}}">一起保存</button>
+        <button class="plain share" open-type="share" bindtap="pause">分享给 TA</button>
+      </view>
+    </block>
+    <button class="plain main retry" wx:elif="{{failed}}" bindtap="retry">重新展开画卷</button>
+    <view wx:else class="empty">正在展开画卷…</view>
+    <view class="foot">
+      <button class="plain" bindtap="back">上一幕</button>
+      <button class="plain" bindtap="replay">再看一次</button>
+      <button class="plain" wx:if="{{files.length}}" loading="{{generating}}" disabled="{{generating}}" bindtap="makeCard">纪念明信片</button>
+      <button class="plain" bindtap="home">重新选城</button>
+    </view>
+  </view>
+  <canvas type="2d" id="studio" class="studio" aria-hidden="true" />
+
+  <view class="veil" wx:if="{{modal}}" catchtap="closeSheet" catchtouchmove="noop">
+    <view class="sheet {{autoSheet?'tour':''}} {{modal==='cities'?'picker-sheet':''}}" catchtap="noop">
+      <button class="plain close" aria-label="关闭" bindtap="closeSheet">×</button>
+      <block wx:if="{{modal==='cities'}}">
+        <view class="sheet-title">{{side?'你':'我'}}在哪座城？</view>
+        <view class="finder">
+          <view class="lens"></view>
+          <input class="query" value="{{search}}" placeholder="城市名、拼音或首字母" bindinput="filterCities" confirm-type="search" maxlength="32" />
+          <button wx:if="{{search}}" class="plain erase" bindtap="clearSearch" aria-label="清空搜索">×</button>
+        </view>
+        <view class="picker-tabs" wx:if="{{!search}}">
+          <button class="plain tab {{pickerTab==='hot'?'chosen':''}}" data-tab="hot" bindtap="pickerTab">热门</button>
+          <button class="plain tab {{pickerTab==='area'?'chosen':''}}" data-tab="area" bindtap="pickerTab">按省份</button>
+          <button class="plain tab {{pickerTab==='letter'?'chosen':''}}" data-tab="letter" bindtap="pickerTab">按拼音</button>
+        </view>
+        <scroll-view wx:if="{{!search && pickerTab==='hot'}}" class="picker-body" scroll-y>
+          <block wx:if="{{recent.length}}">
+            <view class="picker-label">最近选择</view>
+            <view class="chips">
+              <button wx:for="{{recent}}" wx:key="id" class="plain chip {{people[side].id===item.id?'chosen':''}}" disabled="{{people[1-side].id===item.id}}" bindtap="choose" data-id="{{item.id}}">{{item.name}}</button>
+            </view>
+          </block>
+          <view class="options">
+            <button wx:for="{{choices}}" wx:key="id" class="plain option {{people[side].id===item.id?'selected':''}}"
+              disabled="{{people[1-side].id===item.id}}" bindtap="choose" data-id="{{item.id}}">
+              <view class="picture">
+                <image wx:if="{{images[item.stamp]}}" src="{{images[item.stamp]}}" mode="widthFix" class="stamp-art {{item.id}}" />
+                <view wx:else class="landmark">{{item.landmark}}</view>
+              </view>
+              <view class="between">{{item.name}}<text>{{people[1-side].id===item.id?'已在另一侧':people[side].id===item.id?'已选择':item.landmark}}</text></view>
+            </button>
+          </view>
+          <view class="chips">
+            <button wx:for="{{quick}}" wx:key="id" class="plain chip {{people[side].id===item.id?'chosen':''}}" disabled="{{people[1-side].id===item.id}}" bindtap="choose" data-id="{{item.id}}">{{item.name}}</button>
+          </view>
+        </scroll-view>
+        <view wx:else class="picker-panes">
+          <scroll-view wx:if="{{!search && pickerTab==='area'}}" class="picker-rail" scroll-y scroll-into-view="reg-{{group}}">
+            <button wx:for="{{areaList}}" wx:key="id" class="plain region {{group===item.id?'chosen':''}}" data-group="{{item.id}}" id="reg-{{item.id}}" bindtap="pickGroup">{{item.name}}</button>
+          </scroll-view>
+          <scroll-view wx:elif="{{!search}}" class="picker-rail" scroll-y scroll-into-view="letter-{{group}}">
+            <button wx:for="{{letters}}" wx:key="*this" class="plain region {{group===item?'chosen':''}}" data-group="{{item}}" id="letter-{{item}}" bindtap="pickGroup">{{item}}</button>
+          </scroll-view>
+          <scroll-view wx:for="{{[group+search]}}" wx:key="*this" wx:for-item="filterKey" class="picker-result" scroll-y>
+            <button wx:for="{{matches}}" wx:key="id" class="plain result-row {{people[side].id===item.id?'selected':''}}" disabled="{{people[1-side].id===item.id}}" bindtap="choose" data-id="{{item.id}}">
+              <view>{{item.name}}</view>
+              <text>{{people[1-side].id===item.id?'已在另一侧':people[side].id===item.id?'已选':item.province}}</text>
+            </button>
+            <view wx:if="{{!matches.length}}" class="no-city">没有找到这座城市</view>
+          </scroll-view>
+        </view>
+      </block>
+      <block wx:elif="{{modal==='towns'}}">
+        <view class="sheet-title">{{people[0].name}} 至 {{people[1].name}}</view>
+        <scroll-view class="town-list" scroll-y enhanced scroll-into-view="{{townAnchor}}" scroll-with-animation="{{autoSheet}}"
+          style="height:{{autoSheet?townRows*84+'rpx':'57vh'}}" bindtouchstart="touchList">
+          <button class="plain town between {{item.name.length>8?'long-town':''}}" wx:for="{{info.towns}}" wx:key="name" id="town-{{index}}" data-pos="{{item.pos}}" disabled="{{item.pos===-1}}" bindtap="toTerrain">
+            {{item.name}}<text>{{item.km}}　›</text>
+          </button>
+        </scroll-view>
+      </block>
+      <block wx:elif="{{modal==='year'}}">
+        <view class="sheet-title">最长的共同白昼</view>
+        <view class="day-title">{{info.longest.date}}</view>
+        <view>这天，我们能共享 {{info.longest.duration}} 的白昼。</view>
+        <canvas type="2d" class="annual" id="annual" />
+      </block>
+      <block wx:elif="{{modal==='card'}}">
+        <view class="sheet-title">双城纪念明信片</view>
+        <image class="postcard" mode="aspectFit" src="{{card}}" bindtap="preview" />
+        <button class="plain main" bindtap="save" data-i="card" disabled="{{saving}}" loading="{{saving}}">保存明信片</button>
+      </block>
+      <block wx:elif="{{modal==='about'}}">
+        <view class="sheet-title">关于这份报告</view>
+        <scroll-view class="credits" scroll-y>
+          <view class="sub">数据来源</view>
+          <view>北京、珠海、武汉、南昌沿用原有坐标。其余地点主要取自 GeoNames（geonames.org，CC BY 4.0），经筛选匹配。新疆部分城市使用行政区内代表点，选点参考 DataV 行政区数据。</view>
+          <view wx:if="{{info.overview}}">本次使用离线概览，地形和沿线市域为近似结果。</view>
+          <view>行政区划来自 GS（2024）0650 号数据，地形和水系来自 chinaDEM 与 hyd1_4l，日月数据来自 SunCalc。</view>
+          <view class="sub">插画</view>
+          <view>风景和人物为 AI 辅助创作的插画，省区主题画卷由小程序绘制。</view>
+          <button class="plain link" bindtap="toggleCredits">字体与开源许可 {{showCredits?'−':'＋'}}</button>
+          <text wx:if="{{showCredits}}" class="licence">{{credits}}</text>
+        </scroll-view>
+      </block>
+      <block wx:if="{{autoSheet}}">
+        <view class="tour-track">
+          <view wx:for="{{[townPage]}}" wx:key="*this" class="tour-time {{hidden || !playing?'stopped':''}}" style="animation-duration:{{sheetDuration}}ms"></view>
+        </view>
+        <view class="between tour-nav">
+          <button class="plain playback" catchtap="togglePlay" aria-label="{{playing?'暂停播放':'继续自动播放'}}">
+            <view class="{{playing?'pause-mark':'play-mark'}}"></view>{{playing?'暂停':'继续'}}
+          </button>
+          <text wx:if="{{modal==='towns' && townPages>1}}">{{townPage+1}} / {{townPages}}</text>
+          <button class="plain tour-next" catchtap="advanceStory">{{modal==='card'?'回到壁纸':modal==='towns' && townPage+1<townPages?'下一页':'下一幕'}}　→</button>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

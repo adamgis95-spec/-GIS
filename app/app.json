@@ -26,8 +26,9 @@
     "pages/contact-page/index",
     "pages/webview/index"
   ],
-  "subpackages": [
-    { "root": "packages/about", "pages": ["index"] }
+  "subPackages": [
+    { "root": "packages/about", "pages": ["index"] },
+    { "root": "packages/geolove", "pages": ["index"] }
   ],
   "tabBar": {
     "custom": true,

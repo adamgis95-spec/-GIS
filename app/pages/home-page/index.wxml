@@ -40,6 +40,19 @@
   </view>
 
   <view class="shell section-block-home">
+    <view class="section-title-small">趣味地理</view>
+    <view class="geolove-entry" data-url="/packages/geolove/index" bindtap="goPage"
+      hover-class="geolove-entry--pressed" aria-role="button" aria-label="隔着山河，生成双城报告">
+      <image class="geolove-entry__scene" mode="aspectFill" src="/assets/geolove.jpg" />
+      <view class="geolove-entry__copy">
+        <view class="geolove-entry__title">隔着山河<text class="geolove-entry__seal">双城</text></view>
+        <view class="geolove-entry__question">我们之间，隔着多少座山河？</view>
+        <view class="geolove-entry__action">生成双城报告　→</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="shell section-block-home">
     <view class="section-title-small">平台动态资讯</view>
     <view class="news-bento" wx:if="{{leadNews}}">
       <view class="news-bento__lead" bindtap="openArticle" data-item="{{leadNews}}">
